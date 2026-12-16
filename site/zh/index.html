@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EditPace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE    work: the front page of a research toolkit, read like a paper's companion
+   IDEA     the toolkit's page and the TIP paper look like one project: same type, same five category colours
+   PICTURE  Fig. 1 in the paper's own figure style: log speedup, ΔO, the ±0.2 band, the step-reduction line
+   COLOUR and TYPE  paper white, ink #1f1f1e, muted #6b6a64, band #f1f0ec; categories #2a78d6 #eb6834 #1baf7a #eda100 #e87ba4;
+                    STIX Two Text (the Times face of the IEEE template), monospace for commands
+   LAYOUT   lm-eval-harness README order: badges, news, overview, install, usage, supported, extend, citation; one 860px column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161615);--ink:light-dark(#1f1f1e,#ecebe6);--mute:light-dark(#6b6a64,#a4a39c);--grid:light-dark(#e4e3de,#34332f);--band:light-dark(#f1f0ec,#24231f);
+  --steps:#2a78d6;--cache:#eb6834;--guid:#1baf7a;--tok:#eda100;--exec:#e87ba4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17.5px/1.7 "STIX Two Text","Songti SC","Noto Serif SC","Source Han Serif SC","SimSun",serif;overflow-x:clip}
+a{color:var(--steps)}
+main{max-width:860px;margin:0 auto;padding:clamp(28px,5vw,64px) max(4vw,16px) 48px}
+header{text-align:center;padding-bottom:22px;border-bottom:1px solid var(--ink)}
+h1{font-weight:700;font-size:clamp(38px,6vw,54px);line-height:1.05;margin:0 0 8px;letter-spacing:-.01em}
+.sub{font-size:clamp(19px,2.4vw,23px);font-style:italic;margin:0 0 16px}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.badge{display:inline-flex;font:12.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--ink);text-decoration:none;color:var(--ink)}
+.badge span{padding:5px 7px}.badge span+span{background:var(--ink);color:var(--bg)}
+nav.toc{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;padding:10px 0;border-bottom:1px solid var(--grid);font-size:16px}
+nav.toc a{color:var(--ink);text-decoration:none}nav.toc a:hover{text-decoration:underline}
+h2{font-variant:small-caps;letter-spacing:.04em;font-weight:600;font-size:23px;margin:40px 0 10px;text-wrap:balance}
+h2 .n{color:var(--mute);margin-right:.45em;font-variant:normal}
+h3{font-weight:600;font-style:italic;font-size:19px;margin:22px 0 6px}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:1.2em}li+li{margin-top:4px}
+.news{list-style:none;border-left:3px solid var(--grid);padding-left:14px}
+code{font:.84em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--band);padding:.1em .35em;overflow-wrap:anywhere}
+.code{position:relative;margin:0 0 14px}
+pre{background:var(--band);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 72px 12px 14px;overflow-x:auto;margin:0;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+pre .c{color:var(--mute)}
+.copy{position:absolute;top:8px;right:8px;min-height:30px;padding:0 10px;font:600 14px "STIX Two Text",serif;background:var(--bg);color:var(--ink);border:1px solid var(--ink);cursor:pointer}
+figure{margin:22px 0 8px}
+.figbox{overflow-x:auto}
+.figbox svg{display:block;width:100%;min-width:600px;height:auto}
+figcaption{font-size:15.5px;line-height:1.45;margin-top:6px}
+figcaption b,.tcap b{font-variant:small-caps;font-weight:400;letter-spacing:.03em}
+.tcap{text-align:center;font-size:15.5px;margin:22px 0 6px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+thead th{border-bottom:1px solid var(--ink);font-weight:600;text-align:left;padding:6px 10px;white-space:nowrap}
+td{padding:4px 10px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.sum td{border-top:1px solid var(--ink);font-weight:600}
+.sq{display:inline-block;width:.72em;height:.72em;margin-right:.35em;vertical-align:-.02em}
+.note{font-size:15.5px;color:var(--mute)}
+.ext{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:820px){.ext{grid-template-columns:minmax(0,1fr)}}
+.ext h3{margin-top:0}
+.ext pre{font-size:12.5px;padding-right:14px}
+a.k{color:inherit;text-decoration:underline;text-decoration-color:var(--steps);text-underline-offset:3px}
+pre a{color:inherit;text-decoration:underline;text-decoration-color:var(--mute);text-underline-offset:3px}
+.res img{display:block;width:100%;height:auto;background:#fff}
+.docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+@media(max-width:700px){.docs{grid-template-columns:minmax(0,1fr)}}
+.docs a{display:block;padding:8px 0;border-bottom:1px solid var(--grid);color:var(--ink);text-decoration:none}
+.docs a b{color:var(--steps);font-weight:600}
+.docs a span{display:block;font-size:15.5px;color:var(--mute)}
+.lang{margin-left:auto}
+footer{max-width:860px;margin:0 auto;padding:18px max(4vw,16px) 40px;border-top:1px solid var(--grid);font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px}
+</style>
+</head>
+<body>
+<main>
+<header id="top">
+  <h1>EditPace</h1>
+  <p class="sub">免训练的图像编辑加速，用公平的方法衡量</p>
+  <div class="badges">
+    <a class="badge" href="https://github.com/aman-mussa/EditPace"><span>代码</span><span>GitHub</span></a>
+    <span class="badge"><span>python</span><span>3.12</span></span>
+    <span class="badge"><span>状态</span><span>预览</span></span>
+    <span class="badge"><span>论文</span><span>发表后补上</span></span>
+    <a class="badge" href="../index.html"><span>language</span><span>English</span></a>
+  </div>
+</header>
+<nav class="toc" aria-label="目录">
+  <a href="#news">动态</a><a href="#overview">概述</a><a href="#results">结果</a><a href="#install">安装</a><a href="#usage">基本用法</a><a href="#supported">支持的模型</a><a href="#extend">自己添加</a><a href="#docs">文档</a><a href="#cite">引用</a><a href="../index.html">English</a>
+</nav>
+
+<h2 id="news"><span class="n">一、</span>动态</h2>
+<ul class="news">
+  <li><b>2026-12</b> — 私有预览：README、文档和这个页面。代码分阶段迁入，每个阶段都在 GPU 上测试过。</li>
+</ul>
+
+<h2 id="overview"><span class="n">二、</span>概述</h2>
+<p>EditPace 通过同一个接口，在开源图像编辑模型上运行免训练的加速方法，并用同一种方式给每次运行评分。一个方法会用到四个<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/methods/README.zh-CN.md#类别">类别</a>中的一个或多个，这些类别可以在一块 GPU 上叠加：</p>
+<ul>
+  <li><span class="sq" style="background:var(--steps)"></span><b>步数</b>：少跑几步去噪，或换一种采样器或步长安排；</li>
+  <li><span class="sq" style="background:var(--cache)"></span><b>缓存</b>：复用前面某一步的结果；</li>
+  <li><span class="sq" style="background:var(--guid)"></span><b>引导分支</b>：少算几次负向分支；</li>
+  <li><span class="sq" style="background:var(--tok)"></span><b>Token</b>：每次前向少算一些 token；</li>
+</ul>
+<p>它们都建在一个共用的<span class="sq" style="background:var(--exec)"></span><b>执行与精度</b>底座上（编译、INT8/FP8、注意力内核）。每次运行接着会：</p>
+<ul>
+  <li>在花 GPU 时间之前先在 CPU 上检查（<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/commands/README.zh-CN.md#editpace-check">预检</a>）；</li>
+  <li><a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/scoring/README.zh-CN.md">和原始模型（D0）配对</a>，用同样的照片和种子：速度、PSNR、LPIPS，以及两个视觉语言<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/judges/README.zh-CN.md">评委</a>；</li>
+  <li>得到一个按照片的 90&nbsp;% <a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/scoring/README.zh-CN.md#区间">bootstrap 区间</a>和一个<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/scoring/README.zh-CN.md#结论">结论</a>：落在 ±0.2 以内为等价，明显更低为更差，其余为不确定；</li>
+  <li>和<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/step-reduction/README.zh-CN.md">同样速度下的纯减步数</a>比较，这是达到同样速度最简单的办法。</li>
+</ul>
+
+<figure>
+  <div class="figbox" id="fig" role="img" aria-label="示意图。横轴是相对原始模型的加速倍数（对数刻度），纵轴是和原始模型的质量差。灰色的减步数基准线随速度提高而下降，灰色带表示正负 0.2。示例点：带内的实心点为等价，空心点为不确定，带下方的叉为更差，还有一个叠加方法和基准线最后一个点速度相同，位于带内，远高于那个点。"></div>
+  <figcaption><b>图 1.</b> 怎样读一个结果。<i>示意图，不是实测数据。</i>只有落在 ±0.2 带内的方法才和原始模型等价；只有在自己的速度下高于减步数基准线，才值得用。</figcaption>
+</figure>
+
+<h2 id="results"><span class="n">三、</span>论文中的结果</h2>
+<p>下面三张图取自正在撰写的论文，都是用 EditPace 在四个模型上得到的，读法见图 1。</p>
+<figure class="res">
+  <a href="../figs/same_speed_four_models.png"><img src="../figs/same_speed_four_models.png" alt="四个模型各一张区间图：每个方法和同样速度下的减步数相比，总评分配对差及其 90% 区间。" loading="lazy"></a>
+  <figcaption><b>图 2.</b> 四个模型上，每个方法和它的对照（<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/step-reduction/README.zh-CN.md#同速度比较">同样速度下的减步数</a>）相比：评委总分的配对差（ΔO）及按照片的 90&nbsp;% 区间。实心：全部 220 张确认集图片；空心：132 张留出图片（仅两个主模型）。括号里是方法的加速倍数和它的对照所用的步数。区间整体在 0 右边，说明这个方法在它的速度下比减步数好。</figcaption>
+</figure>
+<figure class="res">
+  <a href="../figs/psnr_frontier.png"><img src="../figs/psnr_frontier.png" alt="四个模型各一张散点图：加速倍数与相对原始输出的 PSNR，灰色曲线为减步数。" loading="lazy"></a>
+  <figcaption><b>图 3.</b> 220 张确认集图片上的加速倍数，以及和原始模型输出之间的 PSNR，每个模型一栏。灰色曲线是减步数：在它上方的方法，比同样速度下的减步数更接近原始输出。标记形状表示按评委分数得出的<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/scoring/README.zh-CN.md#结论">结论</a>。</figcaption>
+</figure>
+<figure class="res">
+  <a href="../figs/stack_ladder.png"><img src="../figs/stack_ladder.png" alt="Qwen-Image-Edit-2511 上叠加配置的表，从快到慢：每个配置从四个类别各用了什么、加速倍数，以及两个种子下三个质量差的区间。" loading="lazy"></a>
+  <figcaption><b>图 4.</b> 在 Qwen-Image-Edit-2511 上<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/methods/README.zh-CN.md#叠加多个类别">叠加四个类别</a>（220 张确认集图片，vLLM-Omni 加编译和 INT8；加速倍数分别是第一和第二个种子的）。左：每个配置从各类别用了什么。右：和原始模型相比的 ΔO、ΔPQ（感知质量）和偏好，每个种子各有一个 90&nbsp;% 区间。高亮的叠加 S5 在 9.63× / 9.71× 下通过了逐种子规则。</figcaption>
+</figure>
+
+<h2 id="install"><span class="n">四、</span>安装</h2>
+<p>需要 Linux 和 NVIDIA GPU；在 80&nbsp;GB 的 A800 上测试过。推理、指标和评委各自锁定不同的库版本，所以分在<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/models/README.zh-CN.md#运行环境">四个环境</a>里；工具箱会为每个任务挑对的环境。</p>
+<div class="code"><pre><code>git clone https://github.com/aman-mussa/EditPace &amp;&amp; cd EditPace
+pip install -e ".[runtime]"     <span class="c"># 在 imgedit 环境里</span>
+pip install -e ".[metrics]"     <span class="c"># 在 metrics 环境里</span>
+pip install -e ".[judges]"      <span class="c"># 在 judge 环境里</span></code></pre><button class="copy" type="button">复制</button></div>
+<p class="note">不分发模型权重：请到每个模型的页面下载。</p>
+
+<h2 id="usage"><span class="n">五、</span>基本用法</h2>
+<p>先看清楚再花 GPU 时间，然后运行、评分、导出。每条命令在<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/commands/README.zh-CN.md">命令文档</a>里都有说明。运行中断后会从停下的地方继续，已经通过的运行不会重跑。</p>
+<div class="code"><pre><code><span class="c"># 注册了什么，以及某个配置实际跑的是什么</span>
+editpace <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/commands/README.zh-CN.md#editpace-list">list</a> --model qwen --min-categories 3
+editpace <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/commands/README.zh-CN.md#editpace-show-方法变体">show</a> stack_omni:s16_first8_tea010
+editpace <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/commands/README.zh-CN.md#editpace-check">check</a> --method teacache
+
+<span class="c"># 运行，和原始模型对比评分，导出表格</span>
+editpace <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/commands/README.zh-CN.md#editpace-all">all</a> --method teacache --split <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/datasets/README.zh-CN.md#内置划分">examples</a>
+editpace <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/commands/README.zh-CN.md#editpace-all">all</a> --method teacache,stack_omni --split <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/datasets/README.zh-CN.md#内置划分">screen</a>
+editpace <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/commands/README.zh-CN.md#editpace-export">export</a></code></pre><button class="copy" type="button">复制</button></div>
+
+<h2 id="supported"><span class="n">六、</span>支持的模型和方法</h2>
+<p class="tcap"><b>表 I</b><br>已登记的方法和配置（<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/models/README.zh-CN.md">模型</a>）</p>
+<div class="tbl"><table>
+  <thead><tr><th>模型</th><th>默认设置</th><th class="n">方法数</th><th class="n">配置数</th></tr></thead>
+  <tbody>
+    <tr><td>Qwen-Image-Edit-2511</td><td>40 步，true CFG 4</td><td class="n">48</td><td class="n">294</td></tr>
+    <tr><td>FLUX.2-klein-base-9B</td><td>50 步，guidance 4</td><td class="n">29</td><td class="n">103</td></tr>
+    <tr><td>Qwen-Image-2.1</td><td>40 步，没有引导分支</td><td class="n">10</td><td class="n">55</td></tr>
+    <tr><td>FLUX.3 Image Klein base</td><td>50 步，guidance 3.5</td><td class="n">7</td><td class="n">35</td></tr>
+    <tr><td>FLUX.2-klein-9B，4 步蒸馏版（已冻结）</td><td>4 步</td><td class="n">10</td><td class="n">23</td></tr>
+    <tr class="sum"><td>合计</td><td></td><td class="n">104</td><td class="n">510</td></tr>
+  </tbody>
+</table></div>
+
+<p class="tcap"><b>表 II</b><br>用到各<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/methods/README.zh-CN.md#类别">类别</a>的在用配置数，以及叠加多个类别的配置数</p>
+<div class="tbl"><table>
+  <thead><tr><th>模型</th><th class="n"><span class="sq" style="background:var(--steps)"></span>步数</th><th class="n"><span class="sq" style="background:var(--cache)"></span>缓存</th><th class="n"><span class="sq" style="background:var(--guid)"></span>引导</th><th class="n"><span class="sq" style="background:var(--tok)"></span>Token</th><th class="n">3 类</th><th class="n">4 类全用</th></tr></thead>
+  <tbody>
+    <tr><td>Qwen-Image-Edit-2511</td><td class="n">143</td><td class="n">108</td><td class="n">62</td><td class="n">51</td><td class="n">28</td><td class="n">12</td></tr>
+    <tr><td>FLUX.2-klein-base-9B</td><td class="n">37</td><td class="n">30</td><td class="n">13</td><td class="n">10</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>Qwen-Image-2.1</td><td class="n">28</td><td class="n">15</td><td class="n">0</td><td class="n">5</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>FLUX.3 Image Klein base</td><td class="n">19</td><td class="n">6</td><td class="n">4</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+  </tbody>
+</table></div>
+<p class="note">类别从每个构建出的配置里读，绝不看名字。<code>editpace list</code> 会列出每个配置的类别。</p>
+
+<h2 id="extend"><span class="n">七、</span>自己添加</h2>
+<p>就像在评测框架里加一个任务：一个方法是一个 Python 类，一个评委是一个 TOML 文件，一个数据集是一条命令。都不用改工具箱本身。</p>
+<div class="ext">
+  <div><h3><a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/methods/README.zh-CN.md#加一个方法">一个方法</a></h3><p>变体用 <code>stack()</code> 由有名字的部件拼成。</p>
+    <div class="code"><pre><code>@register
+class MyCache(ConfigMethod):
+    name = "my_cache"
+    backend = "vllm_omni"
+    <span class="c"># title、paper、axis 见 README</span>
+    variants = (stack("s16_first8_t010",
+        steps=16, guidance=0.5,
+        cache="teacache:t010"),)</code></pre></div></div>
+  <div><h3><a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/judges/README.zh-CN.md#加一个评委评委卡">一个评委</a></h3><p>先在 3,506 对专家标注上检验，通过后才能发出警告（<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/judges/README.zh-CN.md#验证">验证</a>）。</p>
+    <div class="code"><pre><code>name = "my_judge"
+version = "my-judge-v1"
+model = "My-Judge-7B"
+[prompt]
+text = "Rate: {instruction} ..."
+[scores]
+names = ["Quality", "Faithfulness"]
+range = [1, 5]</code></pre></div></div>
+  <div><h3><a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/datasets/README.zh-CN.md#你自己的照片editpace-import-set">一个数据集</a></h3><p>一个文件夹、一个基准的 JSON 或一个 Hugging Face 数据集，都能变成一个划分。</p>
+    <div class="code"><pre><code>editpace import-set \
+    --name mypics \
+    --dir ~/data/mypics
+editpace all \
+    --method teacache \
+    --split mypics</code></pre></div></div>
+</div>
+
+<h2 id="docs"><span class="n">八、</span>文档</h2>
+<p>每个主题在 <code>docs/</code> 下有自己的文件夹，中英文各一份。</p>
+<div class="docs">
+  <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/commands/README.zh-CN.md"><b>命令</b><span>每条命令、它的参数和例子</span></a>
+  <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/scoring/README.zh-CN.md"><b>评分</b><span>评分器、区间、结论和警告</span></a>
+  <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/step-reduction/README.zh-CN.md"><b>减步数基准线</b><span>为什么要和同样速度下的少跑几步比</span></a>
+  <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/datasets/README.zh-CN.md"><b>数据集</b><span>内置划分，以及你自己的照片</span></a>
+  <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/methods/README.zh-CN.md"><b>方法</b><span>变体、哈希、类别、stack()、加一个方法</span></a>
+  <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/judges/README.zh-CN.md"><b>评委</b><span>评委卡和它们的验证</span></a>
+  <a href="https://github.com/aman-mussa/EditPace/blob/main/docs/models/README.zh-CN.md"><b>模型</b><span>运行环境、加一个模型</span></a>
+</div>
+
+<h2 id="cite"><span class="n">九、</span>引用</h2>
+<p>论文和它的 BibTeX 条目会在发表后补到这里。</p>
+</main>
+<footer><span>EditPace · 预览版，2026 年 12 月</span><a href="#top">回到顶部</a></footer>
+
+<script>
+{
+  for (const b of document.querySelectorAll(".copy")) b.addEventListener("click", async () => {
+    const text = b.parentElement.querySelector("pre").innerText;
+    try { await navigator.clipboard.writeText(text); b.textContent = "已复制"; } catch (e) { b.textContent = "请手动选择"; }
+    setTimeout(() => { b.textContent = "复制"; }, 1500);
+  });
+
+  // Fig. 1 in the paper's figure style. Every point is made up, only to show how a result is read.
+  const W = 760, H = 390, m = {l: 64, r: 20, t: 34, b: 100};
+  const lx = (v) => m.l + Math.log(v) / Math.log(20) * (W - m.l - m.r);
+  const y = (v) => m.t + (0.3 - v) / 1.2 * (H - m.t - m.b);
+  const C = {steps: "#2a78d6", cache: "#eb6834", guid: "#1baf7a", tok: "#eda100", exec: "#e87ba4", plain: "#8f8e87"};
+  const ink = "var(--ink)", mute = "var(--mute)";
+  const text = (x, yy, t, opt = "") => `<text x="${x}" y="${yy}" ${opt.includes("font-size") ? "" : 'font-size="14"'} fill="${ink}" ${opt}>${t}</text>`;
+  const filled = (cx, cy, c, r = 6.5) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="var(--bg)" stroke-width="1.4"/>`;
+  const open = (cx, cy, c, r = 6) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--bg)" stroke="${c}" stroke-width="2.6"/>`;
+  const cross = (cx, cy, c, h = 6) => `<path d="M${cx - h},${cy - h} L${cx + h},${cy + h} M${cx - h},${cy + h} L${cx + h},${cy - h}" stroke="${c}" stroke-width="3"/>`;
+
+  let s = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" font-family="STIX Two Text, Songti SC, Noto Serif SC, serif">`;
+  for (const t of [1, 2, 4, 10, 20]) s += `<line x1="${lx(t)}" x2="${lx(t)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--grid)"/>`;
+  s += `<rect x="${m.l}" y="${y(0.2)}" width="${W - m.l - m.r}" height="${y(-0.2) - y(0.2)}" fill="var(--band)"/>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="${ink}" stroke-width=".8"/>`;
+  s += `<text x="${W - m.r - 6}" y="${y(0.2) + 15}" text-anchor="end" font-size="13" fill="${mute}">等价边界 ±0.2</text>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="${ink}"/>`;
+  for (const t of [1, 2, 4, 10, 20]) s += text(lx(t), H - m.b + 20, `${t}×`, `text-anchor="middle" font-size="15"`);
+  for (const t of [0.2, 0, -0.2, -0.4, -0.6, -0.8]) s += text(m.l - 8, y(t) + 5, (t < 0 ? "−" : "") + Math.abs(t).toFixed(1), `text-anchor="end" font-size="15"`);
+  s += text(m.l + (W - m.l - m.r) / 2, H - m.b + 42, "相对原始模型的加速倍数（对数刻度）", `text-anchor="middle" font-size="16"`);
+  s += `<text transform="translate(18 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" font-size="16" fill="${ink}"><tspan font-style="italic">ΔO</tspan>：方法减原始模型</text>`;
+  s += text(m.l, m.t - 12, "怎样读一个结果", `font-size="17"`);
+
+  const line = [[1.15, 0.0], [1.4, -0.01], [1.8, -0.04], [2.3, -0.09], [2.9, -0.17], [3.6, -0.28], [4.5, -0.42], [5.6, -0.6], [6.6, -0.76]];
+  s += `<polyline points="${line.map(([a, b]) => lx(a) + "," + y(b)).join(" ")}" fill="none" stroke="${C.plain}" stroke-width="2.2"/>`;
+  for (const [a, b] of line) s += `<circle cx="${lx(a)}" cy="${y(b)}" r="3" fill="${C.plain}"/>`;
+  s += text(lx(6.6) - 10, y(-0.76) + 6, "减步数", `text-anchor="end"`);
+
+  s += filled(lx(1.22), y(0.02), C.exec) + filled(lx(1.6), y(0.0), C.guid) + filled(lx(2.2), y(-0.03), C.steps) + filled(lx(2.8), y(-0.06), C.cache);
+  s += open(lx(3.4), y(-0.14), C.tok) + text(lx(3.4) + 12, y(-0.14) + 5, "不确定");
+  s += cross(lx(4.6), y(-0.36), C.cache) + text(lx(4.6) + 12, y(-0.36) + 5, "更差");
+
+  const sx = lx(6.6), sy = y(-0.05);
+  s += `<line x1="${sx}" x2="${sx}" y1="${y(-0.76) - 6}" y2="${sy + 11}" stroke="${ink}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+  s += `<path d="M${sx - 5},${sy + 19} L${sx},${sy + 10} L${sx + 5},${sy + 19}" fill="none" stroke="${ink}" stroke-width="1.2"/>`;
+  s += text(sx + 10, y(-0.45), "同速度下的收益");
+  s += filled(sx, sy, C.cache, 8) + text(sx + 14, sy + 5, "四类叠加");
+
+  let x0 = 62; const r1 = H - 26;
+  for (const [name, c] of [["步数", C.steps], ["缓存", C.cache], ["引导分支", C.guid], ["Token", C.tok], ["执行与精度", C.exec]]) {
+    s += filled(x0, r1 - 5, c, 5.5) + text(x0 + 11, r1, name);
+    x0 += 34 + name.length * 14.5;
+  }
+  const r2 = H - 4; let x1 = 170;
+  s += filled(x1, r2 - 5, ink, 5) + text(x1 + 11, r2, "等价");
+  x1 += 115; s += open(x1, r2 - 5, ink, 4.5) + text(x1 + 11, r2, "不确定");
+  x1 += 105; s += cross(x1, r2 - 5, ink, 5) + text(x1 + 11, r2, "更差");
+  x1 += 85; s += `<line x1="${x1 - 12}" x2="${x1 + 12}" y1="${r2 - 5}" y2="${r2 - 5}" stroke="${C.plain}" stroke-width="2.2"/><circle cx="${x1}" cy="${r2 - 5}" r="3" fill="${C.plain}"/>` + text(x1 + 18, r2, "减步数");
+  document.getElementById("fig").innerHTML = s + "</svg>";
+}
+</script>
+</body>
+</html>
