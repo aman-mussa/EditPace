@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from editpace.backends.flux3_backend import caption_path, loader_path
+from editpace.backends.flux3_backend import caption_path, loader_path, local_loader
 from editpace.common import load_json
 from editpace.flux3_captions import (
     build_cache, drop_incomplete_line, manifest_input_image, pending_entries, read_caption_cache,
@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
         wait_free((gpu,))
         os.environ.update(job_env((gpu,)))  # before torch is imported
         dataset = load_gedit_bench()
-        upsampler = PromptUpsampler(loader)
+        upsampler = PromptUpsampler(local_loader(loader))
         written = build_cache(pending, lambda entry: manifest_input_image(dataset, entry, "input_image"), upsampler, out,
                               upsampler_path)
         seconds = [cached["upsampler_seconds"] for cached in written]

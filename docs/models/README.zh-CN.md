@@ -34,6 +34,14 @@ EditPace 不分发任何权重。请到每个模型的页面下载。
 | `EDITPACE_JUDGE_MODELS` | `~/models` | 评委模型 |
 | `EDITPACE_PVC_REPO` | `~/third_party/GEditBench_v2` | PVC-Judge 运行所用的代码 |
 
+## FLUX.3 要先生成描述
+
+FLUX.3 官方的提示词扩写模型会把每条指令改写成一段长描述。EditPace 为每张照片只算一次，这样所有配置都从同一段描述出发，计时也不包括它。每个划分在 `editpace run` 之前，先在 `qwen21` 环境里运行一次：
+
+```bash
+python -m editpace.jobs.flux3_captions --split screen --gpu 0
+```
+
 ## 加一个模型
 
 1. **档案。** 在 `toolkit/models.py` 的 `MODELS` 里加一个 `ModelProfile`：每个后端的基础配置；它的参照变体，也就是它的 D0；方法可以改、而仍能和 D0 配对的采样参数；它的运行环境。

@@ -34,6 +34,14 @@ Inference, metrics and judges pin different library versions, so they live in fo
 | `EDITPACE_JUDGE_MODELS` | `~/models` | the judge models |
 | `EDITPACE_PVC_REPO` | `~/third_party/GEditBench_v2` | the code PVC-Judge runs from |
 
+## FLUX.3 needs its captions first
+
+FLUX.3's official prompt upsampler rewrites each instruction into a long caption. EditPace computes it once per photo, so that every configuration starts from the same caption and the timing leaves it out. Run this once per split, in the `qwen21` environment, before `editpace run`:
+
+```bash
+python -m editpace.jobs.flux3_captions --split screen --gpu 0
+```
+
 ## Add a model
 
 1. **Profile.** Add a `ModelProfile` to `MODELS` in `toolkit/models.py`: its base config per backend; its reference variant, which is its D0; the sampling parameters a method may change and still be paired with D0; its environment.

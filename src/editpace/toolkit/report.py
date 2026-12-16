@@ -10,6 +10,7 @@ from typing import Any
 
 from .evaluators import warning_metrics
 from .method import Method, all_methods, build_config, config_hash
+from .models import MODELS
 from .paths import artifacts_root
 from .results import ResultsStore
 from .runs import RECORD_FILE, RUNS_ROOT, SPLITS, RunRecord, load_record
@@ -59,13 +60,16 @@ def _number(entry: dict[str, Any] | None, digits: int) -> str:
 def render(records: list[RunRecord], rows: list[dict[str, Any]]) -> str:
     """A markdown table per split and model, fastest run first."""
     methods, metrics, warn = all_methods(), _by_run(rows), warning_keys()
-    passed = [r for r in current_records(records, methods) if r.status == "passed"]
-    lines = ["# EditPace report", "", f"{len(passed)} passed runs of the current configurations.", ""]
+    references = {profile.reference for profile in MODELS.values()}
+    passed = [r for r in current_records(records, methods)
+              if r.status == "passed" and f"{r.method}:{r.variant}" not in references]
+    lines = ["# EditPace report", "", f"{len(passed)} passed runs of the current configurations, each compared with its "
+             "model's D0. A verdict from a few photos says little: confirm it on a larger split.", ""]
     order = {name: index for index, name in enumerate(SPLITS)}
     for split, model in sorted({(r.split, r.model) for r in passed}, key=lambda k: (order.get(k[0], 99), k)):
         lines += [f"## {split} · {model}", "",
-                  "| method | speedup | P50 (s) | PSNR (dB) | LPIPS | EditScore vs D0 [90% interval] | verdict |",
-                  "|---|---:|---:|---:|---:|---|---|"]
+                  "| method | speedup | P50 (s) | PSNR (dB) | LPIPS | EditScore vs D0 [90% interval] | photos | verdict |",
+                  "|---|---:|---:|---:|---:|---|---:|---|"]
         chosen = [r for r in passed if (r.split, r.model) == (split, model)]
         for record in sorted(chosen, key=lambda r: -(metrics[r.run_id].get("speedup_vs_d0") or {}).get("value", 0)):
             found = metrics[record.run_id]
@@ -77,7 +81,8 @@ def render(records: list[RunRecord], rows: list[dict[str, Any]]) -> str:
                 f" (warning: {', '.join(result.warnings)})" if result.warnings else "")
             lines.append(f"| {record.method}:{record.variant} | {_number(found.get('speedup_vs_d0'), 2)}x | "
                          f"{_number(found.get('p50_s'), 2)} | {_number(found.get('psnr_db'), 1)} | "
-                         f"{_number(found.get('lpips'), 3)} | {judged} | {label} |")
+                         f"{_number(found.get('lpips'), 3)} | {judged} | "
+                         f"{(found.get('delta_overall') or {}).get('photos', '-')} | {label} |")
         lines.append("")
     return "\n".join(lines)
 
