@@ -26,6 +26,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
+from ..backends.magcache_qwen import calibrating as _mag_calibrating
 from ..backends.sections import (  # noqa: F401 - the rule helpers, public here as before
     MISSING, Test, get, is_number, number, on, partial, section,
 )
@@ -89,12 +90,6 @@ def _guidance_dropped(config: dict[str, Any], ctx: Context) -> bool:
     return any(number(get(ctx.d0, f"sampling_params.{key}", None), 1.0) > 1
                >= number(get(config, f"sampling_params.{key}", None), 1.0)
                for key in ("true_cfg_scale", "guidance_scale"))
-
-
-def _mag_calibrating(config: dict[str, Any]) -> bool:
-    """MagCache in calibration mode (cache_config.mag_calibrate): every step is computed and its ratios recorded."""
-    return (get(config, "backend_kwargs.cache_backend", None) == "mag_cache"
-            and get(config, "backend_kwargs.cache_config.mag_calibrate", None) is True)
 
 
 def _cache_backend(config: dict[str, Any], ctx: Context) -> bool:
@@ -219,7 +214,10 @@ def frozen(method: Method, variant: Variant) -> str | None:
 # ------------------------------------------------------------------------------------------------ families
 MODEL_PREFIXES = ("f3_", "q21_")
 # Same method under another name once the prefix is gone: ports, per-branch fixes, the other backend's version.
-FAMILY_OVERRIDES = {"uniform_steps": "steps", "guidance": "cfg_truncation"}
+FAMILY_OVERRIDES = {
+    "uniform_steps": "steps", "real_omni": "real", "solver_omni": "solver", "lightning_omni": "lightning",
+    "magcache_branch": "magcache", "guidance": "cfg_truncation",
+}
 
 
 def family(method_name: str) -> str:

@@ -16,3 +16,11 @@ def env_folder(name: str, add_cleanup: Callable[..., Any]) -> str:
     patch.start()
     add_cleanup(patch.stop)
     return folder.name
+
+
+def built(ref: str) -> dict[str, Any]:
+    """The built config of ``method:variant`` without the keys that only name it."""
+    from editpace.toolkit import method as tk
+
+    config = tk.build_config(*tk.get_variant(ref))
+    return {key: value for key, value in config.items() if key not in ("config_id", "toolkit")}

@@ -30,5 +30,12 @@ def resolve_model(model_path: str, environ: Mapping[str, str] | None = None) -> 
     return model_path
 
 
+def resolve_file(name: str, environ: Mapping[str, str] | None = None) -> str:
+    """A file or folder a config names relative to EDITPACE_MODELS (a LoRA, an upscaler); a name that is not there is
+    returned as it is."""
+    root = env_path(MODELS_ENV, environ)
+    return str(root / name) if root is not None and (root / name).exists() else name
+
+
 def artifacts_root(environ: Mapping[str, str] | None = None) -> Path:
     return env_path(ARTIFACTS_ENV, environ) or Path.cwd() / "artifacts"

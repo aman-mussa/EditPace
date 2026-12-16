@@ -83,6 +83,8 @@ DEFAULT_BACKEND = {"qwen": "vllm_omni"}  # a model with one backend needs no ent
 # (model, backend) -> (section, field) the guidance part writes: the [start, end) steps whose negative branch runs.
 # 2.1 has no guidance branch to truncate.
 GUIDANCE: dict[tuple[str, str], tuple[str, str]] = {
+    ("qwen", "vllm_omni"): ("guidance_omni", "uncond_ranges"),
+    ("qwen", "diffusers"): ("cfg_schedule", "uncond_ranges"),
     ("flux3", "diffusers_flux3"): ("guidance_schedule", "guided_ranges"),
 }
 # backend -> its own settings that no module of ours parses (so no section declares them) -> their categories

@@ -12,7 +12,7 @@ _COMPILE = {"torch_compile": {"mode": "regional", "fullgraph": False, "dynamic":
 @register
 class Qwen21Stack(Qwen21Method):
     name = "q21_stack"
-    title = "Compilation x 40 steps, 10 steps or UniPC"
+    title = "Compilation x 40 steps, 10 steps, Turbo or UniPC"
     paper = "regional torch.compile with dynamic shapes"
     axis = "runtime"
     factors = ("G", "N")
@@ -21,4 +21,5 @@ class Qwen21Stack(Qwen21Method):
     diagram = grid(10, "F" + rep("P", 9), labels=ONE_BRANCH)
     variants = (Variant("compile", _COMPILE, base="q21_d0:default"),
                 Variant("s10_compile", _COMPILE, base="q21_steps:s10", representative=True),
+                Variant("turbo_compile", _COMPILE, base="q21_turbo:default"),
                 Variant("unipc_e8_compile", _COMPILE, base="q21_solver:unipc_e8"))

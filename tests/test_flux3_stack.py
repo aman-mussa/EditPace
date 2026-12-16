@@ -368,8 +368,8 @@ class Qwen21VariantsTest(unittest.TestCase):
         self.assertEqual((method.axis, method.backend), ("runtime", "diffusers_qwen21"))
         self.assertEqual(method.representative.name, "s10_compile")
         setting = {"mode": "regional", "fullgraph": False, "dynamic": True}
-        bases = {"compile": "q21_d0:default", "s10_compile": "q21_steps:s10",
-                 "unipc_e8_compile": "q21_solver:unipc_e8"}
+        bases = {"compile": "q21_d0:default", "s10_compile": "q21_steps:s10", "turbo_compile": "q21_turbo:default",
+                  "unipc_e8_compile": "q21_solver:unipc_e8"}
         self.assertEqual([v.name for v in method.variants], list(bases))
         for name, base in bases.items():
             with self.subTest(name):

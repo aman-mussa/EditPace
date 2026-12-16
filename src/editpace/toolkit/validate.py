@@ -335,15 +335,30 @@ def _flux3_checks(config: dict[str, Any], issues: list[Issue]) -> None:
 
 
 def _omni_checks(config: dict[str, Any], issues: list[Issue]) -> None:
-    """The config checks the vLLM-Omni backend runs before it starts the engine: its own plan_omni, which stops at the
-    first refusal."""
+    """The config checks VllmOmniBackend.initialize runs before it starts the engine: its own plan_omni, which stops
+    at the first refusal as initialize does (cfg_schedule, which it refuses first, is reported as wrong_model). The
+    compute reducers resolve as in initialize; when a reducer's plugin package is missing here, the section's own
+    enabled flag stands in (the plugins default it to true) and the other checks still run."""
     from ..backends import vllm_omni_backend as omni
+    from ..backends.compute_reducers import registered_reducers, resolve_reducers
 
     if not isinstance(config.get("backend_kwargs"), dict):
         issues.append(Issue("refused", "backend_kwargs", "backend_kwargs must be an object"))
         return
     try:
-        omni.plan_omni(config)
+        active = resolve_reducers(config)[1]
+    except ImportError as exc:
+        if not _machine_problem(exc):
+            issues.append(Issue("refused", "compute reducers", f"a module of ours does not import: {_describe(exc)}"))
+            return
+        issues.append(Issue("not_checked", "compute reducers", f"not checked here: {_describe(exc)}"))
+        active = next((reducer for reducer in registered_reducers() if isinstance(config.get(reducer.name), dict)
+                       and config[reducer.name].get("enabled", True)), None)
+    except Exception as exc:  # noqa: BLE001 - initialize stops here too
+        issues.append(Issue("refused", "compute reducers", _describe(exc)))
+        return
+    try:
+        omni.plan_omni(config, active)
     except Exception as exc:  # noqa: BLE001 - every refusal is reported, none raised
         issues.append(Issue("refused", getattr(exc, omni.CHECK, "vllm_omni plan"), _describe(exc)))
 

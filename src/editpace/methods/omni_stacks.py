@@ -5,15 +5,17 @@
   and 4 GPUs. ``stack(steps=N)`` starts here;
 - ``cache_omni_stack``: the two-GPU stack with TeaCache. There is no cache-dit variant: under CFG parallel it would
   split each rank's one branch into two states, and the backend refuses it;
-- ``category_omni``: one point of the step-reduction line with one cache;
-- ``method_alone``: 40 steps, compilation and INT8, with one cache pushed by its own threshold;
-- ``attn_omni``: the 12-step point with the cuDNN attention kernel.
+- ``category_omni``: one point of the step-reduction line with one cache or guidance truncation;
+- ``method_alone``: 40 steps, compilation and INT8, with one cache or ReAL pushed by its own threshold;
+- ``attn_omni``: the 12-step point and ReAL with the cuDNN attention kernel.
 """
 from __future__ import annotations
 
 from ..toolkit.diagram import cyc, grid, rep
 from ..toolkit.method import ConfigMethod, Variant, register
-from .parts import C2, C2U2, CACHE_DIT, COMPILE, CUDNN, FP8, INT8, TAYLORSEER, TEACACHE, cache_knobs, patch, steps
+from .parts import (
+    C2, C2U2, CACHE_DIT, COMPILE, CUDNN, FP8, INT8, REAL_L035, REAL_L050, TAYLORSEER, TEACACHE, cache_knobs, patch, steps,
+)
 
 COMPILED_40 = "compile:regional_dynamic"
 COMPILED_20 = "combo_compile_steps:s20"
@@ -101,19 +103,21 @@ class CacheOmniStack(ConfigMethod):
 @register
 class CategoryOmni(ConfigMethod):
     name = "category_omni"
-    title = "Fewer steps x one cache x compilation x INT8 (one GPU)"
-    paper = "16 or 20 steps with cache-dit, TeaCache or TaylorSeer"
+    title = "Fewer steps x one other category x compilation x INT8 (one GPU)"
+    paper = "14 to 20 steps with cache-dit, TeaCache, TaylorSeer or guidance truncation"
     axis = "runtime"
-    factors = ("N", "L", "P")
+    factors = ("N", "B", "L", "P")
     backend = "vllm_omni"
     formula = r"t \propto N' \cdot c_{\text{cache}} \cdot P \div G_{\text{compile}}"
     formula_notes = "its same-speed control is a point of steps_omni_stack"
     diagram = grid(16, cyc(16, "QQQQ", "QRQRR"), cyc(16, "QQQQ", "QRQRR"), illustrative=True,
                    note="teacache_s16: 16 steps with TeaCache.")
-    variants = tuple(Variant(f"{name}_s{n}", patch(cache), base=CURVE.format(steps=n),
-                             representative=(name, n) == ("teacache", 16))
-                     for name, cache in (("cachedit", CACHE_DIT), ("teacache", TEACACHE), ("taylorseer", TAYLORSEER))
-                     for n in (16, 20))
+    variants = (*(Variant(f"{name}_s{n}", patch(cache), base=CURVE.format(steps=n),
+                          representative=(name, n) == ("teacache", 16))
+                  for name, cache in (("cachedit", CACHE_DIT), ("teacache", TEACACHE), ("taylorseer", TAYLORSEER))
+                  for n in (16, 20)),
+                *(Variant(f"cfg_s{n}_first{n // 2}", {"guidance_omni": {"uncond_ranges": [[0, n // 2]]}},
+                          base=CURVE.format(steps=n)) for n in (14, 16)))
 
 
 _ALONE = {"teacache_t020": cache_knobs(TEACACHE, rel_l1_thresh=0.2),
@@ -122,19 +126,20 @@ _ALONE = {"teacache_t020": cache_knobs(TEACACHE, rel_l1_thresh=0.2),
           "cachedit_r024_c3": cache_knobs(CACHE_DIT, residual_diff_threshold=0.24, max_continuous_cached_steps=3),
           "cachedit_r036_c4": cache_knobs(CACHE_DIT, residual_diff_threshold=0.36, max_continuous_cached_steps=4),
           "taylorseer_r024_c3": cache_knobs(TAYLORSEER, residual_diff_threshold=0.24, max_continuous_cached_steps=3),
-          "taylorseer_r036_c4": cache_knobs(TAYLORSEER, residual_diff_threshold=0.36, max_continuous_cached_steps=4)}
+          "taylorseer_r036_c4": cache_knobs(TAYLORSEER, residual_diff_threshold=0.36, max_continuous_cached_steps=4),
+          "real_l035": REAL_L035, "real_l050": REAL_L050}
 
 
 @register
 class MethodAlone(ConfigMethod):
     name = "method_alone"
-    title = "One cache pushed harder x compilation x INT8 (40 steps, one GPU)"
-    paper = "TeaCache, cache-dit or TaylorSeer with larger thresholds and no step reduction"
+    title = "One method pushed harder x compilation x INT8 (40 steps, one GPU)"
+    paper = "TeaCache, cache-dit, TaylorSeer or ReAL with larger thresholds and no step reduction"
     axis = "runtime"
     factors = ("G", "N", "L", "P")
     backend = "vllm_omni"
     formula = r"t \propto c_{\text{method}}(\theta) \cdot N \cdot P \div G_{\text{compile}},\quad N = 40"
-    formula_notes = "all the saving comes from the cache's own threshold; a stack should beat the best of these"
+    formula_notes = "all the saving comes from the method's own threshold; a stack should beat the best of these"
     diagram = grid(40, cyc(40, "QQQQ", "QRQRR"), cyc(40, "QQQQ", "QRQRR"), illustrative=True)
     variants = tuple(Variant(name, patch(section, INT8), base=COMPILED_40, representative=name == "teacache_t020")
                      for name, section in _ALONE.items())
@@ -143,12 +148,13 @@ class MethodAlone(ConfigMethod):
 @register
 class AttnOmni(ConfigMethod):
     name = "attn_omni"
-    title = "cuDNN attention x 12 steps x compilation x INT8 (one GPU)"
-    paper = "steps_omni_stack:s12_c1_int8 with only the attention kernel changed"
+    title = "cuDNN attention x 12 steps or ReAL x compilation x INT8 (one GPU)"
+    paper = "steps_omni_stack:s12_c1_int8 and real_omni_stack:c1_int8 with only the attention kernel changed"
     axis = "runtime"
     factors = ("G", "N", "P")
     backend = "vllm_omni"
     formula = r"t \propto N' \cdot P \div (G_{\text{compile}} \cdot G_{\text{cuDNN}})"
     formula_notes = "the attention computes the same; only its implementation changes"
     diagram = grid(12, rep("Q", 12), rep("Q", 12))
-    variants = (Variant("s12_c1_int8_cudnn", patch(CUDNN), base="steps_omni_stack:s12_c1_int8", representative=True),)
+    variants = (Variant("s12_c1_int8_cudnn", patch(CUDNN), base="steps_omni_stack:s12_c1_int8", representative=True),
+                Variant("real_c1_int8_cudnn", patch(CUDNN), base="real_omni_stack:c1_int8"))

@@ -24,7 +24,7 @@
 
 ## 动态
 
-- **2026-12** — 代码正在分阶段迁入。现在能用的（只需要 CPU）：`editpace list`、`show`、`diff`、`compose`、`matrix` 和 `check`，覆盖 Qwen-Image-Edit-2511、Qwen-Image-2.1 和 FLUX.3 的 168 个配置。运行和评分、其余方法、FLUX.2 随后迁入；下文的命令和数量说的是完整的工具箱。
+- **2026-12** — 代码正在分阶段迁入。现在能用的（只需要 CPU）：`editpace list`、`show`、`diff`、`compose`、`matrix` 和 `check`，覆盖 Qwen-Image-Edit-2511、Qwen-Image-2.1 和 FLUX.3 的全部 384 个配置。运行和评分、FLUX.2 随后迁入；下文的命令和数量说的是完整的工具箱。
 
 ## 概述
 
