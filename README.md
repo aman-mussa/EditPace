@@ -24,7 +24,7 @@
 
 ## News
 
-- **2026-12** — The code is moving in, stage by stage. What works today, on a CPU: `editpace list`, `show`, `diff`, `compose`, `matrix` and `check`, for all 384 configurations of Qwen-Image-Edit-2511, Qwen-Image-2.1 and FLUX.3. Running and scoring, and FLUX.2, come next; the commands and counts below describe the full toolkit.
+- **2026-12** — The code has moved in for Qwen-Image-Edit-2511, Qwen-Image-2.1 and FLUX.3: all 384 configurations, running, scoring, your own photos, judge cards and the tables. FLUX.2 and the SpecEdit and SpotEdit plugins come next; the counts below include them.
 
 ## Overview
 
@@ -72,6 +72,7 @@ Linux and an NVIDIA GPU; tested on 80 GB A800 cards. Inference, metrics and judg
 git clone https://github.com/aman-mussa/EditPace && cd EditPace
 pip install -e .                # the commands; CPU only
 pip install -e ".[runtime]"     # in the imgedit environment
+pip install -e ".[qwen21]"      # in the qwen21 environment
 pip install -e ".[metrics]"     # in the metrics environment
 pip install -e ".[judges]"      # in the judge environment
 ```
@@ -97,7 +98,7 @@ editpace export                                              # runs.csv, samples
 | Command | Doc |
 |---|---|
 | `list`, `show`, `diff`, `compose`, `matrix`, `check` | [look at methods and configs](docs/commands/README.md#look-at-methods-and-configs) (CPU) |
-| `run`, `evaluate`, `all`, `calibrate` | [run and score](docs/commands/README.md#run-and-score) (GPU) |
+| `run`, `evaluate`, `all` | [run and score](docs/commands/README.md#run-and-score) (GPU) |
 | `report`, `export`, `paper` | [results](docs/commands/README.md#results) |
 | `import-set`, `sets`, `evaluators`, `judge` | [data and judges](docs/commands/README.md#data-and-judges) |
 

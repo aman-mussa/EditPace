@@ -1,7 +1,7 @@
 """FLUX.3 Image Klein base on Diffusers (modular ``Flux3ModularPipeline``, diffusers >= 0.43, the ``qwen21`` environment).
 
 The pipeline's first block, the official prompt upsampler, rewrites the edit instruction into a long caption. The
-benchmark computes that caption once per sample (``scripts/flux3_caption_cache.py``) and generates with the block
+benchmark computes that caption once per sample (``editpace.jobs.flux3_captions``) and generates with the block
 removed, so every configuration of a sample starts from the same caption and the timed call holds only text encoding,
 the reference VAE encoding, denoising and decoding. With the cached caption, 50 steps reproduce the full pipeline bit
 for bit. The default samples 50 Euler steps of a fixed-shift (6.93) schedule with classifier-free guidance 3.5

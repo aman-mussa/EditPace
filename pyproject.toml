@@ -10,6 +10,15 @@ requires-python = ">=3.11"
 dynamic = ["version"]
 dependencies = []
 
+# One group per environment: the engines, the metrics and the judges pin different versions.
+[project.optional-dependencies]
+runtime = ["torch==2.11.*", "torchvision==0.26.*", "diffusers==0.38.*", "transformers==5.15.*", "accelerate", "peft",
+           "vllm==0.26.*", "vllm-omni==0.26.*", "cache-dit==1.3.*", "datasets", "numpy", "pillow"]
+qwen21 = ["torch==2.11.*", "torchvision==0.26.*", "diffusers>=0.43,<0.44", "transformers>=5.23,<6", "accelerate",
+          "datasets", "numpy", "pillow"]
+metrics = ["torch>=2.2", "torchvision>=0.17", "lpips==0.1.4", "piq==0.8.0", "numpy>=1.24,<2", "pillow"]
+judges = ["vllm==0.11.*", "transformers==4.57.*", "peft", "accelerate", "editscore==0.2.*", "pillow"]
+
 [project.scripts]
 editpace = "editpace.cli:main"
 
@@ -20,7 +29,7 @@ version = { attr = "editpace.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-editpace = ["configs/**/*.json"]
+editpace = ["configs/**/*.json", "data/*", "judges/**/*"]
 
 [tool.ruff]
 line-length = 120

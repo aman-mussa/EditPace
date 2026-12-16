@@ -7,7 +7,7 @@ Every command is `editpace <command>`. Four groups:
 | Group | Commands | Needs a GPU |
 |---|---|---|
 | [Look at methods and configs](#look-at-methods-and-configs) | `list`, `show`, `diff`, `compose`, `matrix`, `check` | no |
-| [Run and score](#run-and-score) | `run`, `evaluate`, `all`, `calibrate` | yes |
+| [Run and score](#run-and-score) | `run`, `evaluate`, `all` | yes |
 | [Results](#results) | `report`, `export`, `paper` | no |
 | [Data and judges](#data-and-judges) | `import-set`, `sets`, `evaluators`, `judge list / test / validate` | only `judge test` on images and `judge validate` |
 
@@ -20,7 +20,9 @@ Every command is `editpace <command>`. Four groups:
 | `--split S` | a split of GEdit-Bench, or a set made with [`import-set`](../datasets/README.md). See [Datasets](../datasets/README.md#the-built-in-splits). |
 | `--gpus 0,1` | the GPUs to use; default all visible GPUs. |
 
-**GPUs.** One job runs per GPU; the jobs of one command are spread over the GPUs it may use.
+**GPUs.** One job runs per GPU; the jobs of one command are spread over the GPUs it may use. On a machine you share with other people, set `EDITPACE_SHARED_GPUS=1`: a job then waits until its GPU is empty.
+
+**Output.** Images, scores and reports go to `./artifacts`, or to the folder in `EDITPACE_ARTIFACTS`.
 
 **Resuming.** A run is identified by the hash of its built config. A run that has passed is skipped; an interrupted run continues where it stopped. Changing any parameter gives a new hash and so a new run: old results are never reused for a changed config.
 
@@ -151,15 +153,11 @@ editpace all --method teacache --split examples            # 3 photos: a first l
 editpace all --method teacache,stack_omni --split screen   # the 44-image screening split
 ```
 
-### `editpace calibrate --method M`
-
-Some methods derive their constants (e.g. thresholds) from a small calibration set. `calibrate` runs the method's diagnostic variant on that set, then the analysis that derives the constants, and writes the outputs in their own folder, never over tracked configs. It records their sha256 and whether they still match the files the method's configs were built from. A split that shares photos with the calibration set is refused in reports. Options: `--gpus`, `--skip-preflight`.
-
 ## Results
 
 ### `editpace report`
 
-Rebuilds the progress page from the run records. `--from-json` re-renders it from its saved data only, on a machine without the run records.
+Writes `report.md` in the artifacts folder and prints it: one table per split and model with every passed run of the current configurations, fastest first: speedup, P50, PSNR, LPIPS, the EditScore difference with its interval, and the verdict.
 
 ### `editpace export`
 
@@ -211,11 +209,3 @@ Judge cards. See [Judges](../judges/README.md).
 | `judge test NAME --reply "..."` | reads a reply text with the card (CPU): does the card parse this answer? |
 | `judge test NAME --image in.png --edited out.png --instruction "..."` | runs the judge on one edit (GPU) and shows the prompt, the reply and the scores read; `--task` picks the template |
 | `judge validate NAME` | runs the judge on VCReward-Bench's 3,506 expert-labelled pairs and writes its gate result; `--limit N` for a quick look, `--from-raw` to only re-summarize, `--export-dir` for the benchmark's location |
-
-## Helper scripts
-
-| Script | What it does |
-|---|---|
-| `scripts/run_unit_tests.sh` | the CPU tests, in a private temp folder removed afterwards |
-| `scripts/toolkit_golden_hashes.py` | records the config hashes of passed runs, so a later code change cannot silently change them |
-| `scripts/toolkit_import_history.py` | imports runs made outside the toolkit, without running them again |

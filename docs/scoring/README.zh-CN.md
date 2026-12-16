@@ -46,4 +46,4 @@
 
 ## 加一个分数
 
-不是视觉语言评委的分数，就在 `toolkit/scores/` 里写一个 Python 模块，用 `@register_evaluator` 登记。它要声明自己写出的数字（名字、标签、越高越好还是越低越好、有没有区间、要不要导出、在结论里起什么作用），`runs.csv` 和进度页会自动接上。视觉语言评委不用写 Python：用[评委卡](../judges/README.zh-CN.md)。
+不是视觉语言评委的分数，就在 `toolkit/scores/` 里写一个 Python 模块，用 `@register_evaluator` 登记。它要声明自己写出的数字（名字、标签、越高越好还是越低越好、有没有区间、要不要导出、在结论里起什么作用），`runs.csv` 会自动接上。视觉语言评委不用写 Python：用[评委卡](../judges/README.zh-CN.md)。

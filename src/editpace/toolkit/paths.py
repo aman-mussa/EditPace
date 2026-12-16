@@ -3,16 +3,34 @@
   EDITPACE_MODELS     unset               a folder with downloaded models, one folder per model named as on the Hub
                                           without the owner (<folder>/Qwen-Image-Edit-2511). Unset, or without that
                                           model: the Hub name is used, and the library downloads or finds it in its cache
-  EDITPACE_ARTIFACTS  ./artifacts         what the toolkit writes
+  EDITPACE_ARTIFACTS  ./artifacts         what the toolkit writes: runs, scores, imported sets, exports
+  EDITPACE_VENV_ROOT  ~/venvs             the environments: <root>/<name>/bin/python
+  EDITPACE_GEDIT_BENCH  unset             GEdit-Bench saved with save_to_disk; unset: loaded from the Hub
+  EDITPACE_JUDGE_MODELS  ~/models         the judges' weights: Qwen3-VL-8B-Instruct, the EditScore and PVC-Judge LoRAs,
+                                          and merged/ (the judges' merged copies)
+  EDITPACE_PVC_REPO   ~/third_party/GEditBench_v2   the GEditBench v2 code PVC-Judge runs from
+  EDITPACE_VCREWARD   ~/data/vcreward_export        VCReward-Bench as jobs/export_vcreward.py wrote it
+
+HF_HOME, TORCH_HOME and TMPDIR are the libraries' own variables and are passed on as they are.
 """
 from __future__ import annotations
 
 import os
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 MODELS_ENV = "EDITPACE_MODELS"
 ARTIFACTS_ENV = "EDITPACE_ARTIFACTS"
+VENV_ROOT_ENV = "EDITPACE_VENV_ROOT"
+GEDIT_ENV = "EDITPACE_GEDIT_BENCH"
+JUDGE_MODELS_ENV = "EDITPACE_JUDGE_MODELS"
+PVC_REPO_ENV = "EDITPACE_PVC_REPO"
+VCREWARD_ENV = "EDITPACE_VCREWARD"
+VENV_NAMES = ("imgedit", "metrics", "judge", "qwen21")
+PACKAGE = Path(__file__).resolve().parents[1]
+DATA = PACKAGE / "data"
+JOBS = PACKAGE / "jobs"
 
 
 def env_path(name: str, environ: Mapping[str, str] | None = None) -> Path | None:
@@ -39,3 +57,42 @@ def resolve_file(name: str, environ: Mapping[str, str] | None = None) -> str:
 
 def artifacts_root(environ: Mapping[str, str] | None = None) -> Path:
     return env_path(ARTIFACTS_ENV, environ) or Path.cwd() / "artifacts"
+
+
+def venv_pythons(environ: Mapping[str, str] | None = None) -> dict[str, Path]:
+    """Each environment's Python, ``<root>/<name>/bin/python``."""
+    root = env_path(VENV_ROOT_ENV, environ) or Path.home() / "venvs"
+    return {name: root / name / "bin" / "python" for name in VENV_NAMES}
+
+
+def judge_models(environ: Mapping[str, str] | None = None) -> Path:
+    return env_path(JUDGE_MODELS_ENV, environ) or Path.home() / "models"
+
+
+def pvc_repo(environ: Mapping[str, str] | None = None) -> Path:
+    return env_path(PVC_REPO_ENV, environ) or Path.home() / "third_party" / "GEditBench_v2"
+
+
+def vcreward_export(environ: Mapping[str, str] | None = None) -> Path:
+    return env_path(VCREWARD_ENV, environ) or Path.home() / "data" / "vcreward_export"
+
+
+def load_gedit_bench(environ: Mapping[str, str] | None = None) -> Any:
+    """GEdit-Bench's rows, in the order the manifest (data/gedit_bench.jsonl) counts them."""
+    folder = env_path(GEDIT_ENV, environ)
+    if folder is not None:
+        from datasets import load_from_disk
+
+        return load_from_disk(str(folder))
+    from datasets import load_dataset
+
+    return load_dataset("stepfun-ai/GEdit-Bench", split="train")
+
+
+def source_environ(environ: Mapping[str, str] | None = None) -> dict[str, str]:
+    """The environment for a job in another environment's Python: ours, with this source tree importable. An installed
+    package is not added to the path, because its folder holds this environment's other packages too."""
+    env = dict(os.environ if environ is None else environ)
+    if PACKAGE.parent.name == "src":
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(PACKAGE.parent), env.get("PYTHONPATH")]))
+    return env

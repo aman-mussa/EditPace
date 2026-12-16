@@ -294,7 +294,7 @@ class BackendTest(unittest.TestCase):
     def test_no_caption_cache_no_weights(self) -> None:
         config = {**self.config, "caption_cache": str(Path(self.tmp.name) / "missing")}
         with mock.patch.object(Flux3DiffusersBackend, "_load_pipeline") as load, \
-                self.assertRaisesRegex(FileNotFoundError, "flux3_caption_cache.py"):
+                self.assertRaisesRegex(FileNotFoundError, "editpace.jobs.flux3_captions"):
             Flux3DiffusersBackend(config).initialize()
         load.assert_not_called()
 

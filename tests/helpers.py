@@ -24,3 +24,29 @@ def built(ref: str) -> dict[str, Any]:
 
     config = tk.build_config(*tk.get_variant(ref))
     return {key: value for key, value in config.items() if key not in ("config_id", "toolkit")}
+
+
+def make_method(name: str, *, variants=None, formula: str = "x", base_ref: str | None = None, steps: int | None = None):
+    from editpace.toolkit import method as tk
+
+    class _M(tk.Method):
+        title = name
+        paper = "test"
+        axis = "model"
+        factors = ("N",)
+        diagram = {"steps": 1, "rows": [{"label": "c", "cells": "F", "split": 1}], "illustrative": True, "note": ""}
+        backend = "diffusers"
+
+        def apply(self, config, **params):
+            config = dict(config)
+            config["sampling_params"] = {**config["sampling_params"], **params}
+            config.setdefault("applied", []).append(name)
+            return config
+
+    _M.name = name
+    _M.formula = formula
+    _M.variants = variants if variants is not None else (
+        tk.Variant("v", {"num_inference_steps": steps or 20}, base=base_ref, representative=True),
+    )
+    _M.__name__ = f"M_{name}"
+    return _M

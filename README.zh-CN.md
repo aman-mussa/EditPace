@@ -24,7 +24,7 @@
 
 ## 动态
 
-- **2026-12** — 代码正在分阶段迁入。现在能用的（只需要 CPU）：`editpace list`、`show`、`diff`、`compose`、`matrix` 和 `check`，覆盖 Qwen-Image-Edit-2511、Qwen-Image-2.1 和 FLUX.3 的全部 384 个配置。运行和评分、FLUX.2 随后迁入；下文的命令和数量说的是完整的工具箱。
+- **2026-12** — Qwen-Image-Edit-2511、Qwen-Image-2.1 和 FLUX.3 的代码已经迁入：全部 384 个配置、运行、评分、导入自己的照片、评委卡和结果表。FLUX.2 以及 SpecEdit、SpotEdit 的插件随后迁入；下文的数量已包含它们。
 
 ## 概述
 
@@ -72,6 +72,7 @@ EditPace 通过同一个接口，在开源图像编辑模型上运行免训练�
 git clone https://github.com/aman-mussa/EditPace && cd EditPace
 pip install -e .                # 命令本身，只需 CPU
 pip install -e ".[runtime]"     # 在 imgedit 环境里
+pip install -e ".[qwen21]"      # 在 qwen21 环境里
 pip install -e ".[metrics]"     # 在 metrics 环境里
 pip install -e ".[judges]"      # 在 judge 环境里
 ```
@@ -97,7 +98,7 @@ editpace export                                              # runs.csv、sample
 | 命令 | 文档 |
 |---|---|
 | `list`、`show`、`diff`、`compose`、`matrix`、`check` | [查看方法和配置](docs/commands/README.zh-CN.md#查看方法和配置)（CPU） |
-| `run`、`evaluate`、`all`、`calibrate` | [运行和评分](docs/commands/README.zh-CN.md#运行和评分)（GPU） |
+| `run`、`evaluate`、`all` | [运行和评分](docs/commands/README.zh-CN.md#运行和评分)（GPU） |
 | `report`、`export`、`paper` | [结果](docs/commands/README.zh-CN.md#结果) |
 | `import-set`、`sets`、`evaluators`、`judge` | [数据和评委](docs/commands/README.zh-CN.md#数据和评委) |
 

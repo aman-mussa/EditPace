@@ -74,7 +74,7 @@ class LookupTest(unittest.TestCase):
         self.assertEqual(cached_caption(cache, "gedit-0146", "把狗换成猫")["caption"], "A cat.")
         with self.assertRaisesRegex(ValueError, "another instruction"):
             cached_caption(cache, "gedit-0146", "把狗换成兔子")
-        with self.assertRaisesRegex(KeyError, "flux3_caption_cache.py"):
+        with self.assertRaisesRegex(KeyError, "editpace.jobs.flux3_captions"):
             cached_caption(cache, "gedit-0206", "x")
 
     def test_a_sample_cached_in_two_splits_must_have_one_caption(self) -> None:
@@ -105,7 +105,7 @@ class LookupTest(unittest.TestCase):
 
     def test_a_missing_cache_stops_before_any_weights_load(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(FileNotFoundError, "flux3_caption_cache.py"):
+            with self.assertRaisesRegex(FileNotFoundError, "editpace.jobs.flux3_captions"):
                 read_caption_cache(Path(tmp) / "captions", PUP)
 
 
@@ -175,7 +175,7 @@ class InterruptedWriteTest(unittest.TestCase):
     def test_readers_report_an_interrupted_write_and_name_the_fix(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = self.write_interrupted(Path(tmp))
-            with self.assertRaisesRegex(ValueError, "screen.jsonl.*incomplete.*flux3_caption_cache.py"):
+            with self.assertRaisesRegex(ValueError, "screen.jsonl.*incomplete.*editpace.jobs.flux3_captions"):
                 read_caption_cache(Path(tmp), PUP)
             with self.assertRaisesRegex(ValueError, "incomplete"):
                 pending_entries([manifest("gedit-0031", "a")], path)
