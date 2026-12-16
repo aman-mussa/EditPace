@@ -1,0 +1,19 @@
+{
+  "config_id": "qwen21-d0",
+  "backend": "diffusers_qwen21",
+  "model_path": "Qwen/Qwen-Image-2.1",
+  "batch_size": 1,
+  "sampling_seed": 2511,
+  "backend_kwargs": {
+    "torch_dtype": "bfloat16"
+  },
+  "sampling_params": {
+    "num_inference_steps": 40,
+    "true_cfg_scale": 1.0,
+    "negative_prompt": null,
+    "use_kv_cache": true,
+    "output_resolution": 1024,
+    "num_outputs_per_prompt": 1,
+    "output_type": "pil"
+  }
+}

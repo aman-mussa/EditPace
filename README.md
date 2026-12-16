@@ -24,7 +24,7 @@
 
 ## News
 
-- **2026-12** — Private preview: the README, the documentation and the project page. The code moves in stage by stage, each stage tested on a GPU.
+- **2026-12** — The code is moving in, stage by stage. What works today, on a CPU: `editpace list`, `show`, `diff`, `compose`, `matrix` and `check`, for 168 configurations of Qwen-Image-Edit-2511, Qwen-Image-2.1 and FLUX.3. Running and scoring, the other methods and FLUX.2 come next; the commands and counts below describe the full toolkit.
 
 ## Overview
 
@@ -70,6 +70,7 @@ Linux and an NVIDIA GPU; tested on 80 GB A800 cards. Inference, metrics and judg
 
 ```bash
 git clone https://github.com/aman-mussa/EditPace && cd EditPace
+pip install -e .                # the commands; CPU only
 pip install -e ".[runtime]"     # in the imgedit environment
 pip install -e ".[metrics]"     # in the metrics environment
 pip install -e ".[judges]"      # in the judge environment
