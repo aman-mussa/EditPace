@@ -1,4 +1,3 @@
-"""The backend that runs a config."""
 from __future__ import annotations
 
 from typing import Any
@@ -20,6 +19,10 @@ def create_backend(config: dict[str, Any]) -> InferenceBackend:
         from .flux3_backend import Flux3DiffusersBackend
 
         return Flux3DiffusersBackend(config)
+    if backend == "vllm_omni":
+        from .vllm_omni_backend import VllmOmniBackend
+
+        return VllmOmniBackend(config)
     raise ValueError(f"Unsupported backend: {backend!r}")
 
 

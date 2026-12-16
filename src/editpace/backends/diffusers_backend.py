@@ -5,6 +5,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+from .. import cfg_schedule, freeze_plan, real_sampler, ref_reuse, spec_kalman  # noqa: F401 - register their hooks
 from ..contracts import BackendOutput, InferenceRequest
 from ..toolkit.paths import resolve_model
 from .base import InferenceBackend

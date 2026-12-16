@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from editpace.toolkit.method import all_methods, build_config, get_variant  # noqa: E402
+from editpace.toolkit.taxonomy import categories  # noqa: E402
 from editpace.toolkit.stack import (  # noqa: E402
     build, copy_part, curve_points, guidance_ranges, registered_twins, stack,
 )
@@ -25,7 +26,13 @@ class RebuildTest(unittest.TestCase):
                 method, variant = get_variant(ref)
                 self.assertEqual(stack(variant.name, representative=variant.representative, **kwargs), variant)
 
-    def test_three_categories_on_flux3(self) -> None:
+    def test_four_categories_from_named_parts(self) -> None:
+        ref = "stack_omni:s16_first8_taylorseer_rr_p05c20"
+        built = build(stack("probe", steps=16, guidance=0.5, cache="taylorseer:default", token=ref))
+        self.assertIn(ref, registered_twins(built, "qwen"))
+        self.assertEqual(categories(built, "qwen"), {"steps", "cache", "guidance", "token"})
+
+    def test_guidance_on_flux3(self) -> None:
         variant = stack("probe", model="flux3", steps=20, guidance=0.5)
         config = build(variant)
         self.assertEqual(variant.base, "f3_steps:s20")

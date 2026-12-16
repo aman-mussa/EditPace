@@ -24,6 +24,7 @@ import inspect
 from collections.abc import Callable, Mapping
 from typing import Any, ClassVar
 
+from ..toolkit.paths import resolve_file
 from .sections import REGISTRY, FieldSpec, Tag, check_declaration
 
 FORWARD = "forward"  # controllers that wrap or replace transformer.forward
@@ -150,7 +151,7 @@ class LoraHook(DiffusersHook):
         lora = self.config[self.key]
         if not lora:
             return
-        pipeline.load_lora_weights(lora["path"], adapter_name="distill")
+        pipeline.load_lora_weights(resolve_file(lora["path"]), adapter_name="distill")
         pipeline.fuse_lora(lora_scale=float(lora.get("scale", 1.0)))
         pipeline.unload_lora_weights()
 

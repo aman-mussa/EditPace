@@ -25,6 +25,10 @@ TAYLORSEER = {"backend_kwargs": {"cache_backend": "cache_dit", "cache_config": {
                                  "enable_cache_dit_summary": True}}
 
 
+REAL_L035 = {"real_sampler": {"max_span": 12, "q_loc": 0.35, "q_seg": 0.7}}
+REAL_L050 = {"real_sampler": {"max_span": 12, "q_loc": 0.5, "q_seg": 1.0}}
+
+
 def patch(*sections: dict[str, Any]) -> dict[str, Any]:
     """The sections merged, as a fresh dict per variant."""
     params: dict[str, Any] = {}
