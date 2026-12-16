@@ -24,7 +24,7 @@
 
 ## 动态
 
-- **2026-12** — 私有预览：README、文档和项目页面。代码分阶段迁入，每个阶段都在 GPU 上测试过。
+- **2026-12** — 代码正在分阶段迁入。现在能用的（只需要 CPU）：`editpace list`、`show`、`diff`、`compose`、`matrix` 和 `check`，覆盖 Qwen-Image-Edit-2511、Qwen-Image-2.1 和 FLUX.3 的 168 个配置。运行和评分、其余方法、FLUX.2 随后迁入；下文的命令和数量说的是完整的工具箱。
 
 ## 概述
 
@@ -70,6 +70,7 @@ EditPace 通过同一个接口，在开源图像编辑模型上运行免训练�
 
 ```bash
 git clone https://github.com/aman-mussa/EditPace && cd EditPace
+pip install -e .                # 命令本身，只需 CPU
 pip install -e ".[runtime]"     # 在 imgedit 环境里
 pip install -e ".[metrics]"     # 在 metrics 环境里
 pip install -e ".[judges]"      # 在 judge 环境里

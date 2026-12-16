@@ -1,0 +1,19 @@
+{
+  "config_id": "flux3-d0",
+  "backend": "diffusers_flux3",
+  "model_path": "configs/flux3/loader",
+  "caption_cache": "flux3/captions",
+  "batch_size": 1,
+  "sampling_seed": 2511,
+  "backend_kwargs": {
+    "torch_dtype": "bfloat16",
+    "vae_dtype": "float32"
+  },
+  "sampling_params": {
+    "num_inference_steps": 50,
+    "guidance_scale": 3.5,
+    "shift": 6.93,
+    "num_outputs_per_prompt": 1,
+    "output_type": "pil"
+  }
+}
