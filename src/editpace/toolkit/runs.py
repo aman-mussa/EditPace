@@ -114,6 +114,9 @@ def load_record(record_dir: Path) -> RunRecord | None:
         return None
     data = load_json(path)
     data["gpus"] = tuple(data.get("gpus", ()))
+    for key in ("run_dir", "record_dir", "config_path"):  # relative in a results package (pack.py): to the record
+        if data.get(key) and not Path(data[key]).is_absolute():
+            data[key] = str((Path(record_dir) / data[key]).resolve())
     known = {item.name for item in fields(RunRecord)}  # a record written by an older release may hold more fields
     return RunRecord(**{key: value for key, value in data.items() if key in known})
 

@@ -18,6 +18,7 @@ Results
   report     one table of every passed run, in <artifacts>/report.md
   export     runs.csv, samples.csv, judges.csv and export_meta.json
   paper      the paper's table of one split, recomputed from the raw files; --compare matches it to a published one
+  pack       the per-image results of chosen runs, without images, to rebuild tables without a GPU
 
 Data and judges
   import-set make your own photos, or a benchmark's, a split
@@ -48,6 +49,7 @@ from .toolkit.gpus import parse_gpus, visible_gpus
 from .toolkit.matrix import render as render_matrix
 from .toolkit.method import Method, Variant, all_methods, build_config, config_hash, get_variant
 from .toolkit.models import CONFIGS, DEFAULT_MODEL, MODELS, get_model
+from .toolkit.pack import package_info
 from .toolkit.paths import artifacts_root
 from .toolkit.report import build_report, current_records
 from .toolkit.results import ResultsStore
@@ -675,8 +677,11 @@ def cmd_paper(args: argparse.Namespace) -> int:
         print(f"editpace paper: no directory {', '.join(missing)}", file=sys.stderr)
         return 2
     theirs = json.loads(args.compare.expanduser().read_text(encoding="utf-8")) if args.compare else None
-    common = {"model": args.model, "plain": args.plain, "current_only": not args.all_records, "root": roots[0],
-              "extra_roots": tuple(roots[1:]), "reference_id": args.reference or (theirs or {}).get("reference")}
+    package = package_info(roots[0])  # a results package: its own reference, and every run (configs hash elsewhere)
+    reference = (args.reference or (theirs or {}).get("reference")
+                 or (package or {}).get("references", {}).get(f"{args.model}/{args.split}"))
+    common = {"model": args.model, "plain": args.plain, "current_only": not (args.all_records or package),
+              "root": roots[0], "extra_roots": tuple(roots[1:]), "reference_id": reference}
     table = paper.paper_tables(args.split, **common)
     target = out_dir / f"{args.split}_tables.json"
     target.write_text(json.dumps(table, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -693,6 +698,27 @@ def cmd_paper(args: argparse.Namespace) -> int:
           f"{len(report['different'])} different; runs only in the paper {len(report['runs_only_in_paper'])}, "
           f"only in the toolkit {len(report['runs_only_in_toolkit'])} -> {report_path}")
     return 1 if report["different"] else 0
+
+
+def cmd_pack(args: argparse.Namespace) -> int:
+    """pack: a results package of the runs the tables name (and --run, --split) under --out."""
+    from .toolkit.pack import PackError, pack
+
+    roots = [root.expanduser() for root in args.runs_root] or [RUNS_ROOT]
+    missing = [str(path) for path in [*roots, *args.table] if not path.exists()]
+    if missing:
+        print(f"editpace pack: no {', '.join(missing)}", file=sys.stderr)
+        return 2
+    try:
+        info = pack(args.out.expanduser(), roots, tables=[t.expanduser() for t in args.table], run_ids=set(args.run),
+                    split=args.split, model=args.model)
+    except PackError as error:
+        print(f"editpace pack: {error}", file=sys.stderr)
+        return 1
+    samples = sum(run["samples"] for run in info["runs"])
+    print(f"{info['runs_count']} runs, {samples} images' results, references {info['references']}, "
+          f"{len(info['same_id_other_content'])} run id(s) with other content in a later root -> {args.out}")
+    return 0
 
 
 def cmd_sets(args: argparse.Namespace) -> int:
@@ -816,6 +842,17 @@ def build_parser() -> argparse.ArgumentParser:
                                                           "the table's own reference)")
     pap.add_argument("--out", type=Path, help="output folder (default <artifacts>/paper)")
     pap.set_defaults(func=cmd_paper)
+    pk = sub.add_parser("pack", help="the per-image results of chosen runs, without images, for rebuilding tables")
+    pk.add_argument("--out", type=Path, required=True, help="the package folder (new or empty)")
+    pk.add_argument("--runs-root", type=Path, action="append", default=[],
+                    help="run records to read (repeatable; a run is taken from the first root that has it; "
+                         "default the project's)")
+    pk.add_argument("--table", type=Path, action="append", default=[],
+                    help="a table JSON: every run it names, its reference too; copied into the package")
+    pk.add_argument("--run", action="append", default=[], metavar="RUN_ID", help="one more run (repeatable)")
+    pk.add_argument("--split", choices=sorted(all_splits()), help="every passed run of this split")
+    pk.add_argument("--model", choices=sorted(MODELS), help="with --split: only this model's runs")
+    pk.set_defaults(func=cmd_pack)
     jud = sub.add_parser("judge", help="judge cards: list, test, validate").add_subparsers(dest="judge_command",
                                                                                          required=True)
     jud.add_parser("list", help="every judge card and its validation").set_defaults(func=cmd_judge_list)

@@ -11,3 +11,4 @@
 | [方法](methods/README.zh-CN.md) | 方法、变体、配置哈希、类别、`stack()`，加一个方法或一种新的计算方式 |
 | [评委](judges/README.zh-CN.md) | 内置评委、评委卡和它们的验证 |
 | [模型](models/README.zh-CN.md) | 各模型和运行环境，以及加一个模型 |
+| [结果数据包](results-package/README.zh-CN.md) | 不含图片的逐张图运行结果，以及在 CPU 上重建论文表格 |

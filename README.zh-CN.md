@@ -100,7 +100,7 @@ editpace export                                              # runs.csv、sample
 |---|---|
 | `list`、`show`、`diff`、`compose`、`matrix`、`check` | [查看方法和配置](docs/commands/README.zh-CN.md#查看方法和配置)（CPU） |
 | `run`、`evaluate`、`all` | [运行和评分](docs/commands/README.zh-CN.md#运行和评分)（GPU） |
-| `report`、`export`、`paper` | [结果](docs/commands/README.zh-CN.md#结果) |
+| `report`、`export`、`paper`、`pack` | [结果](docs/commands/README.zh-CN.md#结果)；用[结果数据包](docs/results-package/README.zh-CN.md)可以在 CPU 上重建论文表格 |
 | `import-set`、`sets`、`evaluators`、`judge` | [数据和评委](docs/commands/README.zh-CN.md#数据和评委) |
 
 ## 支持的模型和方法
