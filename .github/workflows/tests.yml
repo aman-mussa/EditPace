@@ -17,4 +17,6 @@ jobs:
       - run: pip install -e . ruff==0.17.6 pillow numpy && pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: ruff check .
       - run: editpace check
+      - run: pip install --no-deps -e plugins/spotedit-omni -e plugins/specedit-omni
       - run: python -m unittest discover -s tests
+      - run: python -m unittest discover -s plugins/spotedit-omni/tests && python -m unittest discover -s plugins/specedit-omni/tests

@@ -24,7 +24,7 @@
 
 ## News
 
-- **2026-12** — All the code has moved in: every method and configuration of the five models, running, scoring, your own photos, judge cards and the tables. The SpecEdit and SpotEdit plugins come next.
+- **2026-12** — All the code has moved in: every method and configuration of the five models, the SpecEdit and SpotEdit plugins, running, scoring, your own photos, judge cards and the tables.
 
 ## Overview
 
@@ -72,6 +72,7 @@ Linux and an NVIDIA GPU; tested on 80 GB A800 cards. Inference, metrics and judg
 git clone https://github.com/aman-mussa/EditPace && cd EditPace
 pip install -e .                # the commands; CPU only
 pip install -e ".[runtime]"     # in the imgedit environment
+pip install --no-deps -e plugins/spotedit-omni -e plugins/specedit-omni   # optional: SpotEdit and SpecEdit
 pip install -e ".[qwen21]"      # in the qwen21 environment
 pip install -e ".[metrics]"     # in the metrics environment
 pip install -e ".[judges]"      # in the judge environment
