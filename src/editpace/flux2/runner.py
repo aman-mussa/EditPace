@@ -190,7 +190,8 @@ class BenchmarkRunner:
         row = dataset[record["dataset_index"]]
         if row["key"] != record["key"]:
             raise ValueError(f"Manifest key mismatch for {record['sample_id']}")
-        if row["instruction"] != record["instruction"]:
+        # An example may carry a new instruction; it is still checked against the dataset through the one it replaces.
+        if row["instruction"] != record.get("source_instruction", record["instruction"]):
             raise ValueError(f"Manifest instruction mismatch for {record['sample_id']}")
         input_image = row["input_image"].convert("RGB")
         if stable_image_sha256(input_image) != record["input_sha256"]:
