@@ -8,7 +8,7 @@ import statistics
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -119,6 +119,32 @@ class PaperTablesTest(unittest.TestCase):
         runs = {r["run_id"]: r for r in self.table(extra_roots=(other,))["runs"]}
         self.assertIn(extra.run_id, runs)
         self.assertAlmostEqual(runs[self.fast.run_id]["speedup"], 80.23 / 40.0)
+
+    def test_a_named_reference_replaces_the_registry_d0(self) -> None:
+        other = self.root / "other_runs"
+        older = make_run(other, "d0", "older", 79.0, self.base)  # a D0 whose config hashes differently
+        table = self.table(extra_roots=(other,), reference_id=older.run_id)
+        runs = {r["run_id"]: r for r in table["runs"]}
+        self.assertEqual(table["reference"], older.run_id)
+        self.assertAlmostEqual(runs[self.fast.run_id]["speedup"], 79.0 / 40.0)
+        with self.assertRaisesRegex(RuntimeError, "no passed run"):
+            self.table(reference_id="screen/d0/missing")
+
+    def test_compare_takes_the_reference_of_the_paper_table(self) -> None:
+        from editpace import cli as toolkit
+
+        other = self.root / "other_runs"
+        older = make_run(other, "d0", "older", 79.0, self.base)
+        theirs = self.table(extra_roots=(other,), reference_id=older.run_id, positions=paper.OLD_POSITIONS)
+        del theirs["meta"]
+        path = self.root / "theirs.json"
+        path.write_text(json.dumps(theirs))
+        out = self.root / "out"
+        with redirect_stdout(io.StringIO()):
+            code = toolkit.main(["paper", "--split", "screen", "--all-records", "--runs-root", str(self.runs),
+                                 "--runs-root", str(other), "--compare", str(path), "--out", str(out)])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads((out / "screen_tables.json").read_text())["reference"], older.run_id)
 
     def test_the_command_refuses_a_missing_runs_root(self) -> None:
         from editpace import cli as toolkit

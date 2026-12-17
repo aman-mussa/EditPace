@@ -87,22 +87,29 @@ def _commit() -> str:
 
 def paper_tables(split: str, model: str = "qwen", plain: str = PLAIN, current_only: bool = True,
                  root: Path = RUNS_ROOT, positions: tuple[int, int] | None = None,
-                 extra_roots: tuple[Path, ...] = ()) -> dict[str, Any]:
+                 extra_roots: tuple[Path, ...] = (), reference_id: str | None = None) -> dict[str, Any]:
     """The table of ``split`` (module docstring). ``current_only`` False takes every passed run, as the paper's script
     did; ``positions`` overrides the interval's bound positions (only to reproduce older numbers). ``extra_roots``
     adds the runs of other run roots (another checkout's <artifacts>/runs); the reference comes from ``root``,
-    and a run id found in two roots is taken from the first."""
+    and a run id found in two roots is taken from the first. ``reference_id`` names the reference run instead: a
+    passed run of the split in any of the roots (a table written from records of another checkout, whose configs
+    hash differently, names its own)."""
     manifest, _ = split_manifest(split)
     photo = {r["sample_id"]: r["input_sha256"] for r in read_jsonl(manifest) if r.get("input_sha256")}
     interval = _Interval(photo, positions)
     groups = subsets(split)
-    reference = reference_record(split, root=root, model=model)
     editscore, warn = EVALUATORS["editscore"], warning_keys()
     methods = all_methods(model)
     found: dict[str, RunRecord] = {}
     for one in (Path(root), *map(Path, extra_roots)):
         for r in _all_records(one):
             found.setdefault(r.run_id, r)
+    if reference_id is None:
+        reference = reference_record(split, root=root, model=model)
+    else:
+        reference = found.get(reference_id)
+        if reference is None or reference.split != split or reference.status != "passed":
+            raise RuntimeError(f"no passed run {reference_id!r} of split {split!r} under {[str(root), *map(str, extra_roots)]}")
     records = [r for r in found.values() if r.split == split and r.status == "passed"
                and r.model == model and r.method in methods]
     if current_only:
