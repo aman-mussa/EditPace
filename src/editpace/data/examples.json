@@ -1,0 +1,5 @@
+[
+  {"id": "A1", "sample_id": "gedit-0064", "instruction": "make the man play basketball", "label": "全局 / 动作编辑"},
+  {"id": "B1", "sample_id": "gedit-0122", "instruction": null, "label": "局部编辑"},
+  {"id": "C1", "sample_id": "gedit-1064", "instruction": null, "label": "文字编辑"}
+]

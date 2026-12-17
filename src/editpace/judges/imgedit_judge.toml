@@ -1,0 +1,67 @@
+# ImgEdit-Judge: the ImgEdit authors' Qwen2.5-VL-7B judge (PKU-YuanGroup/ImgEdit, weights in the sysuyy/ImgEdit
+# dataset), on ImgEdit's own per-type prompts. Three 1-5 scores per edited image, the first being whether the
+# instruction was carried out; the image's score is their mean, as ImgEdit's step1_get_avgscore.py computes it.
+# Field reference: judges/README.md.
+
+name = "imgedit_judge"
+title = "ImgEdit-Judge (Qwen2.5-VL-7B)"
+version = "imgedit-judge-v1"
+model = "ImgEdit-Judge"            # a folder under the judge models folder (EDITPACE_JUDGE_MODELS, default ~/models)
+metric_prefix = "imgedit"          # rows imgedit_mean, imgedit_delta, imgedit_parse_failures
+measures = "one image at a time: instruction, naturalness, physics and detail, each 1-5, averaged"
+how = "ImgEdit's prompt for the edit type, greedy decoding; paired difference against D0, 90% interval over photos"
+images = ["source", "edited"]      # after the prompt, in this order (as ImgEdit's basic_bench.py sends them)
+
+[prompt]
+by_type = "prompts/imgedit_judge_prompts.json"   # Benchmark/singleturn/judge_prompt.json of sysuyy/ImgEdit
+instruction_placeholder = "<edit_prompt>"
+default_type = "adjust"            # a task type with no template and no type_map entry
+
+[prompt.type_map]                  # other benchmarks' task types -> ImgEdit's nine (our mapping)
+background_change = "background"
+color_alter = "adjust"
+material_alter = "adjust"
+motion_change = "action"
+ps_human = "adjust"
+style_change = "style"
+subject-add = "add"
+subject-remove = "remove"
+subject-replace = "replace"
+text_change = "replace"
+tone_transfer = "adjust"
+size_adjustment = "adjust"
+subject_removal = "remove"
+material_modification = "adjust"
+color_alteration = "adjust"
+object_reference = "add"
+line2image = "style"
+character_reference = "add"
+style_transfer = "style"
+text_editing = "replace"
+relation_change = "compose"
+portrait_beautification = "adjust"
+in_image_text_translation = "replace"
+chart_editing = "adjust"
+camera_motion = "action"
+enhancement = "adjust"
+subject_replace = "replace"
+style_reference = "style"
+subject_addition = "add"
+
+[scores]
+names_from_prompt = '^([A-Z][A-Za-z &/-]+): A number from 1 to 5'   # the three names each template asks for
+value = '{name}\s*:\s*\**\s*([0-9]+)'
+range = [1, 5]
+combine = "mean"
+
+[decoding]
+temperature = 0.0
+max_tokens = 256
+
+[engine]
+max_model_len = 8192
+max_pixels = 1003520               # 1280 * 28 * 28, the usual Qwen2.5-VL limit
+
+[validation]                       # written by `editpace judge validate imgedit_judge`
+result = "judge_validation/imgedit-judge/VCREWARD_RESULT.json"
+rule = "ImgEdit-Judge mean score, higher wins"

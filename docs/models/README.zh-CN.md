@@ -27,15 +27,24 @@ EditPace 不分发任何权重。请到每个模型的页面下载。
 
 | 变量 | 默认值 | 是什么 |
 |---|---|---|
+| `EDITPACE_MODELS` | 不设：用 Hugging Face 上的名字 | 放已下载模型的文件夹，每个模型一个子文件夹（`Qwen-Image-Edit-2511` 等） |
+| `EDITPACE_GEDIT_BENCH` | 不设：从 Hugging Face 加载 | 用 `save_to_disk` 保存的 GEdit-Bench |
+| `EDITPACE_ARTIFACTS` | `./artifacts` | 工具箱写出的所有内容 |
 | `EDITPACE_VENV_ROOT` | `~/venvs` | 每个环境的 `<root>/<env>/bin/python` |
 | `EDITPACE_JUDGE_MODELS` | `~/models` | 评委模型 |
 | `EDITPACE_PVC_REPO` | `~/third_party/GEditBench_v2` | PVC-Judge 运行所用的代码 |
-| `EDITPACE_HF_HOME`、`EDITPACE_TORCH_HOME` | `~/.cache/...` | 缓存 |
-| `EDITPACE_TMPDIR` | 系统临时目录 | 临时文件和编译缓存 |
+
+## FLUX.3 要先生成描述
+
+FLUX.3 官方的提示词扩写模型会把每条指令改写成一段长描述。EditPace 为每张照片只算一次，这样所有配置都从同一段描述出发，计时也不包括它。每个划分在 `editpace run` 之前，先在 `qwen21` 环境里运行一次：
+
+```bash
+python -m editpace.jobs.flux3_captions --split screen --gpu 0
+```
 
 ## 加一个模型
 
-1. **档案。** 在 `toolkit/models.py` 的 `MODELS` 里加一个 `ModelProfile`：每个后端的基础配置；它的参照变体，也就是它的 D0；校验它配置的包；可选的固定速度参照；方法可以改、而仍能和 D0 配对的采样参数；它的运行环境。
+1. **档案。** 在 `toolkit/models.py` 的 `MODELS` 里加一个 `ModelProfile`：每个后端的基础配置；它的参照变体，也就是它的 D0；方法可以改、而仍能和 D0 配对的采样参数；它的运行环境。
 2. **基础配置。** 把 D0 的配置放进 `configs/<model>/d0.json`。
 3. **后端。** 在 `backends/<model>_backend.py` 里写一个后端类，实现 `initialize`、`generate` 和 `close`。在 `backends/factory.py` 里加一个分支，并把后端名字加进 `SUPPORTED_BACKENDS`（`contracts.py`）。
 4. **环境。** 如果这个模型需要另一个环境，把环境名加进 `VENV_NAMES`（`toolkit/paths.py`）。

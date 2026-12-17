@@ -27,15 +27,24 @@ Inference, metrics and judges pin different library versions, so they live in fo
 
 | Variable | Default | What |
 |---|---|---|
+| `EDITPACE_MODELS` | unset: the Hugging Face name is used | a folder with downloaded models, one folder per model (`Qwen-Image-Edit-2511`, ...) |
+| `EDITPACE_GEDIT_BENCH` | unset: loaded from Hugging Face | GEdit-Bench saved with `save_to_disk` |
+| `EDITPACE_ARTIFACTS` | `./artifacts` | everything the toolkit writes |
 | `EDITPACE_VENV_ROOT` | `~/venvs` | `<root>/<env>/bin/python` for each environment |
 | `EDITPACE_JUDGE_MODELS` | `~/models` | the judge models |
 | `EDITPACE_PVC_REPO` | `~/third_party/GEditBench_v2` | the code PVC-Judge runs from |
-| `EDITPACE_HF_HOME`, `EDITPACE_TORCH_HOME` | `~/.cache/...` | caches |
-| `EDITPACE_TMPDIR` | the system temp directory | temp files and compile caches |
+
+## FLUX.3 needs its captions first
+
+FLUX.3's official prompt upsampler rewrites each instruction into a long caption. EditPace computes it once per photo, so that every configuration starts from the same caption and the timing leaves it out. Run this once per split, in the `qwen21` environment, before `editpace run`:
+
+```bash
+python -m editpace.jobs.flux3_captions --split screen --gpu 0
+```
 
 ## Add a model
 
-1. **Profile.** Add a `ModelProfile` to `MODELS` in `toolkit/models.py`: its base config per backend; its reference variant, which is its D0; the package that validates its configs; an optional fixed speed reference; the sampling parameters a method may change and still be paired with D0; its environment.
+1. **Profile.** Add a `ModelProfile` to `MODELS` in `toolkit/models.py`: its base config per backend; its reference variant, which is its D0; the sampling parameters a method may change and still be paired with D0; its environment.
 2. **Base config.** Put the D0 configuration in `configs/<model>/d0.json`.
 3. **Backend.** Write a backend class with `initialize`, `generate` and `close` in `backends/<model>_backend.py`. Add a branch in `backends/factory.py`, and the backend's name in `SUPPORTED_BACKENDS` (`contracts.py`).
 4. **Environment.** If the model needs another environment, add its name to `VENV_NAMES` (`toolkit/paths.py`).

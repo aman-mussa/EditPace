@@ -3,7 +3,7 @@
 The first block of the FLUX.3 pipeline, the official prompt upsampler (flux-3-image-klein-pup, a 9B VLM decoding
 greedily), rewrites the edit instruction into a caption of the target image (210-248 tokens on our samples). The
 caption depends only on the instruction and the reference image, not on the output size or the number of steps, so
-``scripts/flux3_caption_cache.py`` computes it once per sample and every configuration generates from the same caption
+``editpace.jobs.flux3_captions`` computes it once per sample and every configuration generates from the same caption
 with the upsampler block removed (``backends/flux3_backend.py``).
 
 The cache is one JSONL file per split in one directory. A record names the sample, the SHA-256 of the instruction the
@@ -22,7 +22,7 @@ from .common import load_json, stable_image_sha256
 
 CAPTION_FIELDS = ("sample_id", "instruction_sha256", "caption", "caption_tokens", "upsampler_seconds",
                   "upsampler_model_path")
-CACHE_SCRIPT = "scripts/flux3_caption_cache.py"
+CACHE_SCRIPT = "python -m editpace.jobs.flux3_captions"
 
 
 def instruction_sha256(text: str) -> str:

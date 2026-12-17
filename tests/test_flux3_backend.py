@@ -34,6 +34,7 @@ from editpace.backends.flux3_backend import (  # noqa: E402
     pipeline_call_kwargs,
     caption_path,
     loader_path,
+    local_loader,
 )
 from editpace.common import load_json  # noqa: E402
 from editpace.contracts import InferenceRequest, validate_benchmark_config  # noqa: E402
@@ -294,7 +295,7 @@ class BackendTest(unittest.TestCase):
     def test_no_caption_cache_no_weights(self) -> None:
         config = {**self.config, "caption_cache": str(Path(self.tmp.name) / "missing")}
         with mock.patch.object(Flux3DiffusersBackend, "_load_pipeline") as load, \
-                self.assertRaisesRegex(FileNotFoundError, "flux3_caption_cache.py"):
+                self.assertRaisesRegex(FileNotFoundError, "editpace.jobs.flux3_captions"):
             Flux3DiffusersBackend(config).initialize()
         load.assert_not_called()
 
@@ -329,6 +330,17 @@ class RegistrationTest(unittest.TestCase):
             self.assertEqual(index[name][2]["pretrained_model_name_or_path"], "black-forest-labs/flux-3-image-klein-base")
         for name in ("prompt_upsampler", "prompt_upsampler_processor"):
             self.assertEqual(index[name][2]["pretrained_model_name_or_path"], PUP)
+
+    def test_downloaded_weights_are_used_when_they_are_there(self) -> None:
+        self.assertEqual(local_loader(loader_path(D0["model_path"])), loader_path(D0["model_path"]))
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "models" / "flux-3-image-klein-pup").mkdir(parents=True)
+            with mock.patch.dict(os.environ, {"EDITPACE_MODELS": f"{folder}/models", "EDITPACE_ARTIFACTS": folder}):
+                index = load_json(local_loader(loader_path(D0["model_path"])) / "modular_model_index.json")
+            self.assertEqual(index["prompt_upsampler"][2]["pretrained_model_name_or_path"],
+                             f"{folder}/models/flux-3-image-klein-pup")
+            self.assertEqual(index["vae"][2]["pretrained_model_name_or_path"],
+                             "black-forest-labs/flux-3-image-klein-base")
 
     def test_the_loader_is_in_the_package_and_the_captions_in_the_artifacts_folder(self) -> None:
         self.assertEqual(loader_path("configs/flux3/loader"), PACKAGE / "configs" / "flux3" / "loader")

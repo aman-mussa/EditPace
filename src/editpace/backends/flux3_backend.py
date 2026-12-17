@@ -1,7 +1,7 @@
 """FLUX.3 Image Klein base on Diffusers (modular ``Flux3ModularPipeline``, diffusers >= 0.43, the ``qwen21`` environment).
 
 The pipeline's first block, the official prompt upsampler, rewrites the edit instruction into a long caption. The
-benchmark computes that caption once per sample (``scripts/flux3_caption_cache.py``) and generates with the block
+benchmark computes that caption once per sample (``editpace.jobs.flux3_captions``) and generates with the block
 removed, so every configuration of a sample starts from the same caption and the timed call holds only text encoding,
 the reference VAE encoding, denoising and decoding. With the cached caption, 50 steps reproduce the full pipeline bit
 for bit. The default samples 50 Euler steps of a fixed-shift (6.93) schedule with classifier-free guidance 3.5
@@ -20,9 +20,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from ..common import sha256_file
+from ..common import load_json, sha256_file, write_json
 from ..contracts import BackendOutput, InferenceRequest
-from ..toolkit.paths import artifacts_root
+from ..toolkit.paths import artifacts_root, resolve_model
 from ..flux3_captions import CACHE_SCRIPT, cached_caption, read_caption_cache, upsampler_model_path
 from . import flux3_hooks
 from .base import InferenceBackend
@@ -54,6 +54,22 @@ def loader_path(path: str | Path) -> Path:
     """The folder of the pipeline's component index: an absolute path, or one relative to this package."""
     path = Path(path)
     return path if path.is_absolute() else PACKAGE_ROOT / path
+
+
+def local_loader(loader: Path) -> Path:
+    """The component index to load from. The package's index names the public models; when one of them is downloaded
+    under EDITPACE_MODELS, a copy of the index that points there is written to the artifacts folder."""
+    index = load_json(loader / "modular_model_index.json")
+    found = False
+    for entry in index.values():
+        if isinstance(entry, list) and len(entry) == 3 and (name := entry[2].get("pretrained_model_name_or_path")):
+            entry[2]["pretrained_model_name_or_path"] = resolve_model(name)
+            found |= entry[2]["pretrained_model_name_or_path"] != name
+    if not found:
+        return loader
+    target = artifacts_root() / "flux3" / "loader"
+    write_json(target / "modular_model_index.json", index)
+    return target
 
 
 def caption_path(path: str | Path) -> Path:
@@ -240,7 +256,7 @@ class Flux3DiffusersBackend(InferenceBackend):
         upsampler = upsampler_model_path(loader)
         cache_dir = caption_path(self.config["caption_cache"])
         self._captions = read_caption_cache(cache_dir, upsampler)  # before the weights: a missing cache fails fast
-        self._pipeline = self._load_pipeline(loader)
+        self._pipeline = self._load_pipeline(local_loader(loader))
         blocks = list(self._pipeline.blocks.sub_blocks)
         if "prompt_upsampler" in blocks:
             raise RuntimeError("The generation pipeline still runs the prompt_upsampler block")

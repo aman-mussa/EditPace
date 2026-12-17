@@ -63,7 +63,7 @@ class MyCache(ConfigMethod):
     axis = "model"
     factors = ("L",)
     backend = "vllm_omni"            # 由哪个后端运行
-    diagram = grid(40, rep("F", 40), rep("F", 40))   # 进度页上逐步计算的示意图
+    diagram = grid(40, rep("F", 40), rep("F", 40))   # 每一步算什么的示意图
     variants = (
         Variant("t010", {"backend_kwargs": {"cache_backend": "tea_cache",
                                             "cache_config": {"rel_l1_thresh": 0.10}}}, representative=True),

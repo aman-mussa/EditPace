@@ -7,7 +7,7 @@
 | 分组 | 命令 | 要不要 GPU |
 |---|---|---|
 | [查看方法和配置](#查看方法和配置) | `list`、`show`、`diff`、`compose`、`matrix`、`check` | 不要 |
-| [运行和评分](#运行和评分) | `run`、`evaluate`、`all`、`calibrate` | 要 |
+| [运行和评分](#运行和评分) | `run`、`evaluate`、`all` | 要 |
 | [结果](#结果) | `report`、`export`、`paper` | 不要 |
 | [数据和评委](#数据和评委) | `import-set`、`sets`、`evaluators`、`judge list / test / validate` | 只有用图片跑 `judge test` 和 `judge validate` 要 |
 
@@ -20,7 +20,9 @@
 | `--split S` | GEdit-Bench 的一个划分，或用 [`import-set`](../datasets/README.zh-CN.md) 导入的数据集。见[数据集](../datasets/README.zh-CN.md#内置划分)。 |
 | `--gpus 0,1` | 用哪几块 GPU；默认用所有可见的 GPU。 |
 
-**GPU。** 每块 GPU 一次跑一个任务；一条命令的任务分到它能用的各块 GPU 上。
+**GPU。** 每块 GPU 一次跑一个任务；一条命令的任务分到它能用的各块 GPU 上。如果机器是和别人共用的，设置 `EDITPACE_SHARED_GPUS=1`，任务就会等到 GPU 空出来再跑。
+
+**输出。** 图片、分数和报告都写到 `./artifacts`，或 `EDITPACE_ARTIFACTS` 指定的文件夹。
 
 **续跑。** 一次运行由它构建出的配置的哈希来识别。已经通过的运行会跳过；中断的运行从停下的地方继续。改动任何参数，哈希就变了，就是一次新的运行：旧结果绝不会被拿来充当改过的配置的结果。
 
@@ -151,15 +153,11 @@ editpace all --method teacache --split examples            # 3 张照片：先�
 editpace all --method teacache,stack_omni --split screen   # 44 张的筛选集
 ```
 
-### `editpace calibrate --method M`
-
-有些方法的常数（例如阈值）要在一个小的校准集上求出来。`calibrate` 先在校准集上跑这个方法的诊断变体，再跑求常数的分析，把结果写进单独的文件夹，绝不覆盖已纳入版本管理的配置。它会记下这些结果的 sha256，以及它们和方法配置当初所依据的文件是否仍然一致。和校准集有重叠照片的划分，报告时会被拒绝。参数：`--gpus`、`--skip-preflight`。
-
 ## 结果
 
 ### `editpace report`
 
-用运行记录重建进度页。`--from-json` 只用进度页保存的数据重新渲染，适合在没有运行记录的机器上用。
+在输出文件夹里写一份 `report.md` 并打印出来：每个划分、每个模型一张表，列出当前配置的全部已通过运行，从快到慢，包括加速倍数、P50、PSNR、LPIPS、EditScore 差及其区间，以及结论。
 
 ### `editpace export`
 
@@ -211,11 +209,3 @@ editpace all --method teacache,stack_omni --split screen   # 44 张的筛选集
 | `judge test NAME --reply "..."` | 用评委卡读一段回复（CPU）：这张卡能不能从这个回答里读出分数？ |
 | `judge test NAME --image in.png --edited out.png --instruction "..."` | 在一条编辑上真正跑一次评委（GPU），印出提示词、回复和读出的分数；`--task` 选模板 |
 | `judge validate NAME` | 在 VCReward-Bench 的 3,506 对专家标注上跑评委，写下门槛结果；`--limit N` 先快速看一眼，`--from-raw` 只重新汇总，`--export-dir` 指定基准文件的位置 |
-
-## 辅助脚本
-
-| 脚本 | 做什么 |
-|---|---|
-| `scripts/run_unit_tests.sh` | 跑 CPU 测试，用一个私有临时文件夹，跑完删掉 |
-| `scripts/toolkit_golden_hashes.py` | 记下已通过运行的配置哈希，以后改代码时哈希不会悄悄变掉 |
-| `scripts/toolkit_import_history.py` | 导入在工具箱之外跑过的运行，不用重跑 |

@@ -63,7 +63,7 @@ class MyCache(ConfigMethod):
     axis = "model"
     factors = ("L",)
     backend = "vllm_omni"            # which backend runs it
-    diagram = grid(40, rep("F", 40), rep("F", 40))   # the per-step picture on the progress page
+    diagram = grid(40, rep("F", 40), rep("F", 40))   # which steps compute what
     variants = (
         Variant("t010", {"backend_kwargs": {"cache_backend": "tea_cache",
                                             "cache_config": {"rel_l1_thresh": 0.10}}}, representative=True),

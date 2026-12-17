@@ -8,7 +8,7 @@ The built-in splits are parts of [GEdit-Bench](https://github.com/stepfun-ai/Ste
 
 | Split | Photos | Use it for |
 |---|---|---|
-| `examples` | 3 | a first look at a new method; these are the photos on the progress page |
+| `examples` | 3 | a first look at a new method |
 | `screen` | 44 | screening many methods cheaply |
 | `confirm` | 220 | confirming the ones that pass; its `fresh` subset is in neither `screen` nor the test split |
 | `final` | 1,212 | all of GEdit-Bench |

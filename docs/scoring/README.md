@@ -46,4 +46,4 @@ Each scored row carries the version of the rule that produced it. When a rule ch
 
 ## Add a score
 
-A score that is not a vision-language judge is one Python module in `toolkit/scores/`, registered with `@register_evaluator`. It declares the numbers it writes (name, label, which direction is better, whether it has an interval, whether it is exported, and its role in the verdict), and `runs.csv` and the progress page pick them up. A vision-language judge needs no Python: use a [judge card](../judges/README.md).
+A score that is not a vision-language judge is one Python module in `toolkit/scores/`, registered with `@register_evaluator`. It declares the numbers it writes (name, label, which direction is better, whether it has an interval, whether it is exported, and its role in the verdict), and `runs.csv` picks them up. A vision-language judge needs no Python: use a [judge card](../judges/README.md).
