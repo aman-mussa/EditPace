@@ -67,6 +67,16 @@ class RunsTest(unittest.TestCase):
         self.assertEqual(self.plan(), [])
         self.assertEqual(runs.load_record(Path(record.record_dir)).status, "passed")
 
+    def test_a_record_with_fields_of_another_release_still_loads(self) -> None:
+        [record] = self.plan()
+        runs.save_record(record.with_status("passed"))
+        path = Path(record.record_dir) / runs.RECORD_FILE
+        data = json.loads(path.read_text())
+        data["speed_source"] = "fixed reference"  # written by an older release
+        path.write_text(json.dumps(data))
+        loaded = runs.load_record(Path(record.record_dir))
+        self.assertEqual((loaded.run_id, loaded.status), (record.run_id, "passed"))
+
 
 class ExamplesIdentityTest(unittest.TestCase):
     def test_editing_an_example_gets_new_runs_and_a_fresh_manifest(self) -> None:

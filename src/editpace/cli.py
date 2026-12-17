@@ -674,15 +674,15 @@ def cmd_paper(args: argparse.Namespace) -> int:
     if missing:
         print(f"editpace paper: no directory {', '.join(missing)}", file=sys.stderr)
         return 2
+    theirs = json.loads(args.compare.expanduser().read_text(encoding="utf-8")) if args.compare else None
     common = {"model": args.model, "plain": args.plain, "current_only": not args.all_records, "root": roots[0],
-              "extra_roots": tuple(roots[1:])}
+              "extra_roots": tuple(roots[1:]), "reference_id": args.reference or (theirs or {}).get("reference")}
     table = paper.paper_tables(args.split, **common)
     target = out_dir / f"{args.split}_tables.json"
     target.write_text(json.dumps(table, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(table['runs'])} runs of {args.split} ({args.model}), subsets {table['subset_sizes']} -> {target}")
-    if args.compare is None:
+    if theirs is None:
         return 0
-    theirs = json.loads(args.compare.expanduser().read_text(encoding="utf-8"))
     old = paper.paper_tables(args.split, positions=paper.OLD_POSITIONS, **common)
     report = paper.compare(table, theirs, old)
     report_path = out_dir / f"{args.split}_compare.json"
@@ -811,6 +811,9 @@ def build_parser() -> argparse.ArgumentParser:
     pap.add_argument("--compare", type=Path, help="a paper table JSON (tables/<split>_tables.json) to match against")
     pap.add_argument("--runs-root", type=Path, action="append", default=[],
                      help="run records to read (repeatable; the first gives the reference; default the project's)")
+    pap.add_argument("--reference", metavar="RUN_ID", help="the reference run, e.g. screen/d0/default-9c10129efa "
+                                                          "(default: the D0 the registry builds now; with --compare, "
+                                                          "the table's own reference)")
     pap.add_argument("--out", type=Path, help="output folder (default <artifacts>/paper)")
     pap.set_defaults(func=cmd_paper)
     jud = sub.add_parser("judge", help="judge cards: list, test, validate").add_subparsers(dest="judge_command",

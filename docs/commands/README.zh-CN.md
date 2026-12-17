@@ -182,8 +182,11 @@ editpace all --method teacache,stack_omni --split screen   # 44 张的筛选集
 | `--plain NAME` | 同速度比较用的纯减步数方法（默认 `uniform_steps`） |
 | `--compare FILE` | 和已发表的表格 JSON 逐个数值比对 |
 | `--all-records` | 用全部已通过的运行，而不只是注册表现在能构建出的配置 |
-| `--runs-root PATH` | 读哪里的运行记录；可以写多次，第一个作为参照 |
+| `--runs-root PATH` | 读哪里的运行记录；可以写多次，参照从第一个里找 |
+| `--reference RUN_ID` | 参照运行，例如 `screen/d0/default-9c10129efa`；用 `--compare` 时默认取被比对表格自己的参照 |
 | `--out DIR` | 输出文件夹 |
+
+加速比用参照运行自己的中位时间去除。如果一张表是用一个固定时间去除的，它和这里的结果只差一个常数比例，所有运行都一样。
 
 ## 数据和评委
 

@@ -182,8 +182,11 @@ Recomputes a paper table of one split from the raw files, read-only, including t
 | `--plain NAME` | the plain step reduction to compare with (default `uniform_steps`) |
 | `--compare FILE` | match the result value by value against a published table JSON |
 | `--all-records` | every passed run, not only configs the registry builds now |
-| `--runs-root PATH` | run records to read; repeatable, the first is the reference |
+| `--runs-root PATH` | run records to read; repeatable, the first gives the reference |
+| `--reference RUN_ID` | the reference run, e.g. `screen/d0/default-9c10129efa`; with `--compare` the default is the table's own reference |
 | `--out DIR` | output folder |
+
+Speedups divide by the reference run's own median time. A table that divided by a fixed time instead differs from this one by a single constant ratio, the same for every run.
 
 ## Data and judges
 

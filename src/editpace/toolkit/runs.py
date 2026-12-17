@@ -7,7 +7,7 @@ a new directory and old results are never reused for them.
 from __future__ import annotations
 
 import subprocess
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
 from typing import Literal
 
@@ -114,7 +114,8 @@ def load_record(record_dir: Path) -> RunRecord | None:
         return None
     data = load_json(path)
     data["gpus"] = tuple(data.get("gpus", ()))
-    return RunRecord(**data)
+    known = {item.name for item in fields(RunRecord)}  # a record written by an older release may hold more fields
+    return RunRecord(**{key: value for key, value in data.items() if key in known})
 
 
 def save_record(record: RunRecord) -> None:
