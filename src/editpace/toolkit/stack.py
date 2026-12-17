@@ -67,7 +67,7 @@ from ..common import load_json
 from .method import ConfigMethod, Method, Variant, all_methods, build_config, deep_merge, get_variant
 from .models import DEFAULT_MODEL, MODELS
 from .taxonomy import frozen_reason, tags
-from .validate import EDITPACE_KEYS
+from .validate import NAME_KEYS
 
 Part = Union[str, dict, None]
 Guidance = Union[float, Fraction, Callable[[int], Any], None]
@@ -452,8 +452,8 @@ def build(variant: Variant, method: str = "new_stack") -> dict[str, Any]:
 
 
 def runtime(config: dict[str, Any]) -> dict[str, Any]:
-    """A built config without the keys that only name it (validate.EDITPACE_KEYS): what the backend runs."""
-    return {key: value for key, value in config.items() if key not in EDITPACE_KEYS}
+    """A built config without the keys that only name it (validate.NAME_KEYS): what the backend runs."""
+    return {key: value for key, value in config.items() if key not in NAME_KEYS}
 
 
 def registered_twins(config: dict[str, Any], model: str) -> list[str]:

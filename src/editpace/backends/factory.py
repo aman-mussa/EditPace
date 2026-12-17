@@ -6,6 +6,7 @@ from .base import InferenceBackend
 
 
 def create_backend(config: dict[str, Any]) -> InferenceBackend:
+    """The backend of a Qwen or FLUX.3 config (FLUX.2 has its own: editpace.flux2.backends)."""
     backend = config.get("backend")
     if backend == "diffusers":
         from .diffusers_backend import DiffusersBackend

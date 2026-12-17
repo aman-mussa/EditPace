@@ -52,18 +52,23 @@ from ..backends.sections import (
     FLUX3, OMNI, READERS, REGISTRY, FieldSpec, Section, accepted_fields, models_of, sections,
 )
 from ..common import load_json
-from ..contracts import validate_benchmark_config
 from .method import Method, Variant, build_config
 from .models import MODELS
 
 KINDS = ("unknown_key", "wrong_model", "unknown_field", "refused", "not_checked")
 INFORMATIONAL = frozenset({"not_checked"})
-EDITPACE_KEYS = frozenset({"toolkit", "config_id"})  # what build_config writes into every config
+NAME_KEYS = frozenset({"toolkit", "config_id"})  # what build_config writes into every config
 
 # Readers: which code reads a config's top-level sections, by backend (sections.READERS: REGISTRY, OMNI, FLUX3).
+FLUX = "editpace.flux2"  # FLUX.2: its sections live inside backend_kwargs / sampling_params
 REGISTRY_BACKENDS = dict(READERS[REGISTRY].backends)  # the models whose backend reads the shared hook registry
 OWN_PACKAGES = ("editpace",)  # an import of these that fails is a bug here, not the machine's
 
+# FLUX.2 top-level keys besides its base configs': the P2 role fields and experiment_track its contract reads
+# (flux2/contracts.py), the memory guard its runner reads (runner.py), and the provenance keys its config
+# generator writes .
+FLUX_KEYS = frozenset({"experiment_track", "candidate_family", "admission_role", "candidate_method", "compile_shapes",
+                       "max_initial_gpu_memory_mib", "parent_config_id", "parent_config_sha256", "allowed_changes"})
 # Backends that read sampling_params by name, exactly the keys of their base config, and ignore any other key:
 # DiffusersBackend.generate (backends/diffusers_backend.py) and build_omni_sampling_kwargs (vllm_omni_backend.py),
 # and the 2511 hooks, which read num_inference_steps and true_cfg_scale. 2.1 and FLUX.3 refuse unknown keys
@@ -148,7 +153,7 @@ def _check_config(config: dict[str, Any], model: str) -> list[Issue]:
     if not isinstance(backend, str) or backend not in profile.templates:
         return [Issue("refused", "backend",
                       f"{model} has no backend {backend!r}; choose from {sorted(profile.templates)}")]
-    reader = reader_of(backend)
+    reader = FLUX if profile.package == FLUX else reader_of(backend)
     issues: list[Issue] = []
     targets = section_targets()
     allowed = allowed_keys(model, backend)
@@ -194,13 +199,19 @@ def section_targets() -> dict[str, frozenset[str]]:
     for name, reader in READERS.items():
         for key, spec in sections(name).items():
             targets[key].update(f"{model}/{reader.backends[model]}" for model in models_of(name, spec))
+    flux = [f"{name}/{backend}" for name, profile in MODELS.items() if profile.package == FLUX
+            for backend in profile.templates]
+    for key in FLUX_KEYS:
+        targets[key].update(flux)
     return {key: frozenset(value) for key, value in targets.items()}
 
 
 def allowed_keys(model: str, backend: str) -> frozenset[str]:
     """Top-level keys a config of ``model`` on ``backend`` may have."""
     profile = MODELS[model]
-    keys = set(_template_keys(str(profile.templates[backend]))) | EDITPACE_KEYS
+    keys = set(_template_keys(str(profile.templates[backend]))) | NAME_KEYS
+    if profile.package == FLUX:
+        return frozenset(keys | FLUX_KEYS)
     reader = reader_of(backend)
     keys |= {key for key, spec in sections(reader).items() if model in models_of(reader, spec)}
     return frozenset(keys)
@@ -291,13 +302,17 @@ def _attempt(issues: list[Issue], where: str, check: Callable[[], Any]) -> Any:
 
 def _refused(config: dict[str, Any], model: str, reader: str) -> list[Issue]:
     issues: list[Issue] = []
-    _attempt(issues, "contract", lambda: validate_benchmark_config(config))
+    _attempt(issues, "contract", lambda: MODELS[model].validate(config))
     if reader == REGISTRY:
         _registry_checks(config, model, issues)
     elif reader == OMNI:
         _omni_checks(config, issues)
     elif reader == FLUX3:
         _flux3_checks(config, issues)
+    elif reader == FLUX and config.get("backend") == "diffusers":
+        from ..flux2.backends import diffusers_backend as flux2_diffusers
+
+        _attempt(issues, "backend_kwargs", lambda: flux2_diffusers.check_backend_kwargs(config["backend_kwargs"]))
     return issues
 
 

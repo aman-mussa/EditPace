@@ -18,7 +18,6 @@ from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
 from ..common import load_json
-from ..contracts import validate_benchmark_config
 from .models import DEFAULT_MODEL, MODELS, get_model
 
 # The cost factors, t ≈ N × B × L × (T d² + T² d) × P ÷ G: N steps, B branches (positive and
@@ -48,6 +47,7 @@ class Method:
     diagram: ClassVar[dict[str, Any]] = {}
     backend: ClassVar[str]
     model: ClassVar[str] = DEFAULT_MODEL  # which model profile (toolkit.models) the method runs on
+    run_args: ClassVar[tuple[str, ...]] = ()  # extra run_benchmark arguments, e.g. compile every image shape first
     variants: ClassVar[tuple[Variant, ...]] = ()
 
     def apply(self, config: dict[str, Any], **params: Any) -> dict[str, Any]:
@@ -116,6 +116,12 @@ def all_methods(model: str | None = None) -> dict[str, Method]:
     return {name: method for name, method in sorted(_REGISTRY.items()) if model is None or method.model == model}
 
 
+def run_args_for(method_name: str) -> tuple[str, ...]:
+    """The method's extra run_benchmark arguments (none for a method that is not registered)."""
+    method = _REGISTRY.get(method_name)
+    return tuple(method.run_args) if method is not None else ()
+
+
 def get_variant(ref: str) -> tuple[Method, Variant]:
     """``method[:variant]``: the method and its variant, or its representative when the ref names none."""
     method_name, _, variant_name = ref.partition(":")
@@ -146,7 +152,7 @@ def build_config(method: Method, variant: Variant, _chain: tuple[str, ...] = ())
     config["config_id"] = f"{method.name}-{variant.name}"
     config["toolkit"] = {"method": method.name, "variant": variant.name, "base": variant.base,
                          "params": variant.params}
-    validate_benchmark_config(config)
+    profile.validate(config)
     return config
 
 

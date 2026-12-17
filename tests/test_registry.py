@@ -43,13 +43,14 @@ class RegistryTest(unittest.TestCase):
                 self.assertIsNone(re.search(r'"[/~]', json.dumps(build_config(method, variant))))
 
     def test_every_model_has_its_reference_and_a_step_reduction_line(self) -> None:
-        for name, line in (("qwen", "uniform_steps"), ("qwen21", "q21_steps"), ("flux3", "f3_steps")):
+        for name, line in (("qwen", "uniform_steps"), ("qwen21", "q21_steps"), ("flux3", "f3_steps"),
+                           ("flux_base", "fluxb_steps")):
             with self.subTest(name):
                 method, variant = get_variant(get_model(name).reference)
                 self.assertEqual((method.model, categories(build_config(method, variant), name)), (name, frozenset()))
                 for point in all_methods()[line].variants:
                     self.assertEqual(categories(build_config(all_methods()[line], point), name), {"steps"})
-        self.assertEqual(set(MODELS), {"qwen", "qwen21", "flux3"})
+        self.assertEqual(set(MODELS), {"qwen", "qwen21", "flux3", "flux_base", "flux"})
 
     def test_the_text_of_every_method_is_english(self) -> None:
         for name, method in all_methods().items():

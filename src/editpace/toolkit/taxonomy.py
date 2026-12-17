@@ -92,6 +92,22 @@ def _guidance_dropped(config: dict[str, Any], ctx: Context) -> bool:
                for key in ("true_cfg_scale", "guidance_scale"))
 
 
+def _flux_guidance_schedule(config: dict[str, Any], ctx: Context) -> bool:
+    """FLUX.2 base sampling_params.guidance_schedule: guided_ranges leaving steps out, or an adaptive stop <= 1."""
+    raw = get(config, "sampling_params.guidance_schedule")
+    if not (on(raw) and isinstance(raw, dict)):
+        return False
+    gamma = raw.get("adaptive_gamma")
+    return (partial("sampling_params.guidance_schedule", "guided_ranges")(config, ctx)
+            or (isinstance(gamma, (int, float)) and gamma <= 1))
+
+
+def _magcache_section(path: str) -> Test:
+    """A section that changes MagCache, unless MagCache only calibrates."""
+    test = section(path)
+    return lambda config, ctx: test(config, ctx) and not _mag_calibrating(config)
+
+
 def _cache_backend(config: dict[str, Any], ctx: Context) -> bool:
     """A vLLM-Omni cache backend that skips work (not MagCache calibration)."""
     return get(config, "backend_kwargs.cache_backend", None) not in (None, "none") and not _mag_calibrating(config)
@@ -123,12 +139,22 @@ def _other_weights(config: dict[str, Any], ctx: Context) -> bool:
 CENTRAL: tuple[tuple[str, str, Test], ...] = (
     # steps: fewer denoising steps, or another sampler / solver / sigma schedule on the steps that remain
     ("steps", "sampling_params.num_inference_steps < D0", fewer("sampling_params.num_inference_steps")),
+    ("steps", "sampling_params.real_sampler (ReAL, FLUX.2 base)",
+     section("sampling_params.real_sampler", lambda s: s.get("force_fallback") is True)),
     # cache: a result computed once is reused in later steps
     # (MagCache with cache_config.mag_calibrate computes every step: off)
     ("cache", "backend_kwargs.cache_backend (TeaCache, MagCache, cache-dit / TaylorSeer), not MagCache calibration",
      _cache_backend),
+    ("cache", "backend_kwargs.cache_scope / magcache_branch / cache_branch (FLUX.2 base)",
+     any_of(section("backend_kwargs.cache_scope", lambda s: s.get("mode") in ("off", "trace")),
+            _magcache_section("backend_kwargs.magcache_branch"), section("backend_kwargs.cache_branch"))),
     # guidance: fewer negative-branch forwards
     ("guidance", "guidance removed (D0 guided, this config not)", _guidance_dropped),
+    ("guidance", "sampling_params.guidance_steps < steps (FLUX.2 base)",
+     lambda config, ctx: isinstance(get(config, "sampling_params.guidance_steps", None), int)
+     and get(config, "sampling_params.guidance_steps") < ctx.steps(config)),
+    ("guidance", "sampling_params.guidance_schedule (FLUX.2 base)", _flux_guidance_schedule),
+    ("token", "backend_kwargs.region_e (RegionE, FLUX.2 base)", section("backend_kwargs.region_e")),
     # token: fewer tokens per forward
     ("token", "sampling_params.max_sequence_length < D0 (text tokens)", fewer("sampling_params.max_sequence_length")),
     # base: how the same computation is executed
@@ -212,11 +238,13 @@ def frozen(method: Method, variant: Variant) -> str | None:
 
 
 # ------------------------------------------------------------------------------------------------ families
-MODEL_PREFIXES = ("f3_", "q21_")
+MODEL_PREFIXES = ("fluxb_", "flux_", "f3_", "q21_")  # longest first: fluxb_ before flux_
 # Same method under another name once the prefix is gone: ports, per-branch fixes, the other backend's version.
 FAMILY_OVERRIDES = {
     "uniform_steps": "steps", "real_omni": "real", "solver_omni": "solver", "lightning_omni": "lightning",
-    "magcache_branch": "magcache", "guidance": "cfg_truncation",
+    "magcache_branch": "magcache", "teacache_branch": "teacache", "cache_dit_branch": "cache_dit",
+    "taylorseer_branch": "taylorseer", "steps_control": "steps", "steps_runtime": "steps",
+    "guidance": "cfg_truncation", "interval": "cfg_interval", "adaptive": "cfg_adaptive", "tokens": "seq",
 }
 
 
