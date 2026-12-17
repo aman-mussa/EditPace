@@ -65,7 +65,7 @@ class CommandTest(unittest.TestCase):
     def test_check_and_matrix(self) -> None:
         code, out, _ = run("check", "--method", "teacache,f3_stack:s8_compile")
         self.assertEqual((code, out), (0, "checked 4 variants: no issues\n"))
-        self.assertIn("| teacache | 3 · cache · - |  |  |", run("matrix")[1])
+        self.assertIn("| teacache | 3 · cache · - |", run("matrix")[1])
 
     def test_a_wrong_name_exits_2_and_suggests_the_right_one(self) -> None:
         for argv, hint in ((("show", "teacach"), "teacache"), (("show", "teacache:t01"), "t010"),

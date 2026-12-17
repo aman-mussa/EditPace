@@ -10,8 +10,10 @@ it changes no hash.
 """
 from __future__ import annotations
 
+import importlib
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 CONFIGS = Path(__file__).resolve().parents[1] / "configs"
 
@@ -25,6 +27,16 @@ class ModelProfile:
     sampling_changes: tuple[str, ...] = ()  # sampling parameters a method may change and still be paired with D0
     venv: str = "imgedit"  # the environment whose Python runs the model
     frozen: bool = False
+    package: str = "editpace"  # the package whose contracts check the model's configs and whose runner runs them
+    warmup_runs: int = 1  # untimed generations before the first timed one
+
+    def validate(self, config: dict[str, Any]) -> None:
+        importlib.import_module(f"{self.package}.contracts").validate_benchmark_config(config)
+
+    @property
+    def runner(self) -> str:
+        """The module that generates a run's images."""
+        return f"{self.package}.run_benchmark" if self.package != "editpace" else "editpace.jobs.run_benchmark"
 
 
 MODELS: dict[str, ModelProfile] = {
@@ -33,6 +45,24 @@ MODELS: dict[str, ModelProfile] = {
         templates={"diffusers": CONFIGS / "qwen" / "d0.json", "vllm_omni": CONFIGS / "qwen" / "v0.json"},
         reference="d0:default",
         sampling_changes=("true_cfg_scale",),
+    ),
+    # The undistilled FLUX.2 model: 50 steps with a guidance branch. FLUX.2 has its own runner, backends and config
+    # contract (editpace.flux2).
+    "flux_base": ModelProfile(
+        name="flux_base", title="FLUX.2-klein-base-9B",
+        templates={"diffusers": CONFIGS / "flux2_base" / "d0.json", "vllm_omni": CONFIGS / "flux2_base" / "v0.json"},
+        reference="fluxb_d0:default",
+        # guidance_scale: the 4-step distilled model (guidance 1) is measured against the base reference
+        sampling_changes=("max_sequence_length", "guidance_scale"),
+        package="editpace.flux2", warmup_runs=3,
+    ),
+    # The 4-step distilled FLUX.2 model: no step or guidance left to remove, so no acceleration target (frozen).
+    "flux": ModelProfile(
+        name="flux", title="FLUX.2-klein-9B (4-step distilled)",
+        templates={"diffusers": CONFIGS / "flux2" / "d0.json", "vllm_omni": CONFIGS / "flux2" / "v0.json"},
+        reference="flux_d0:default",
+        sampling_changes=("max_sequence_length",),
+        package="editpace.flux2", warmup_runs=3, frozen=True,
     ),
     # One stream, 40 steps, no guidance branch; text and reference keys and values are cached after step 0.
     "qwen21": ModelProfile(

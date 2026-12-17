@@ -18,6 +18,7 @@ from ..backends.factory import check_inputs
 from ..common import configured_gpu_count, load_json
 from ..runner import load_manifest_records
 from .gpus import GpuState, is_free, nvidia_smi_state
+from .method import run_args_for
 from .models import get_model
 from .paths import artifacts_root, source_environ, venv_pythons
 from .provenance import record_launch
@@ -25,7 +26,6 @@ from .runs import RunRecord, save_record, split_manifest, summary_passed
 
 VENV_PYTHON = venv_pythons()  # name -> ~/venvs/<name>/bin/python, or under EDITPACE_VENV_ROOT (read once, here)
 FREE_CHECKS = 2
-WARMUP_RUNS = 1  # untimed generations before the first timed one
 LOCK_PATH = artifacts_root() / "editpace.lock"
 
 
@@ -82,13 +82,14 @@ def launch_command(record: RunRecord, gpus: tuple[int, ...]) -> tuple[list[str],
     """The run_benchmark.py command line and environment of one record on ``gpus``."""
     manifest, split = split_manifest(record.split)
     profile = get_model(record.model)
-    argv = [str(VENV_PYTHON[profile.venv]), "-m", "editpace.jobs.run_benchmark", "--config", record.config_path,
+    argv = [str(VENV_PYTHON[profile.venv]), "-m", profile.runner, "--config", record.config_path,
             "--manifest", str(manifest), "--output-dir", record.run_dir, "--split", split,
-            "--warmup-runs", str(WARMUP_RUNS)]
+            "--warmup-runs", str(profile.warmup_runs)]
     if record.limit:
         argv += ["--limit", str(record.limit)]
     if record.resumed:
         argv.append("--resume")
+    argv += run_args_for(record.method)
     return argv, job_env(gpus)
 
 

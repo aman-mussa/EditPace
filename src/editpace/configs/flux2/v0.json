@@ -1,0 +1,37 @@
+{
+  "config_id": "flux2-4step-v0",
+  "backend": "vllm_omni",
+  "model_path": "black-forest-labs/FLUX.2-klein-9B",
+  "batch_size": 1,
+  "sampling_seed": 2511,
+  "backend_kwargs": {
+    "num_gpus": 1,
+    "pipeline_parallel_size": 1,
+    "data_parallel_size": 1,
+    "tensor_parallel_size": 1,
+    "ulysses_degree": 1,
+    "ring_degree": 1,
+    "allgather_degree": 1,
+    "cfg_parallel_size": 1,
+    "text_encoder_tp_size": 1,
+    "vae_patch_parallel_size": 1,
+    "enable_expert_parallel": false,
+    "use_hsdp": false,
+    "dtype": "bfloat16",
+    "enforce_eager": true,
+    "cache_backend": "none",
+    "enable_cpu_offload": false,
+    "enable_layerwise_offload": false,
+    "vae_use_slicing": false,
+    "vae_use_tiling": false,
+    "diffusion_batch_size": 1,
+    "log_stats": false
+  },
+  "sampling_params": {
+    "num_inference_steps": 4,
+    "guidance_scale": 1.0,
+    "max_sequence_length": 512,
+    "num_outputs_per_prompt": 1,
+    "output_type": "pil"
+  }
+}

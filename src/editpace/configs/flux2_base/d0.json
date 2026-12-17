@@ -1,0 +1,18 @@
+{
+  "config_id": "flux2-base-d0",
+  "backend": "diffusers",
+  "model_path": "black-forest-labs/FLUX.2-klein-base-9B",
+  "experiment_track": "base",
+  "batch_size": 1,
+  "sampling_seed": 2511,
+  "backend_kwargs": {
+    "torch_dtype": "bfloat16"
+  },
+  "sampling_params": {
+    "num_inference_steps": 50,
+    "guidance_scale": 4.0,
+    "max_sequence_length": 512,
+    "num_outputs_per_prompt": 1,
+    "output_type": "pil"
+  }
+}

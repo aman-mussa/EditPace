@@ -24,7 +24,7 @@
 
 ## News
 
-- **2026-12** — The code has moved in for Qwen-Image-Edit-2511, Qwen-Image-2.1 and FLUX.3: all 384 configurations, running, scoring, your own photos, judge cards and the tables. FLUX.2 and the SpecEdit and SpotEdit plugins come next; the counts below include them.
+- **2026-12** — All the code has moved in: every method and configuration of the five models, running, scoring, your own photos, judge cards and the tables. The SpecEdit and SpotEdit plugins come next.
 
 ## Overview
 
