@@ -188,6 +188,19 @@ Recomputes a paper table of one split from the raw files, read-only, including t
 
 Speedups divide by the reference run's own median time. A table that divided by a fixed time instead differs from this one by a single constant ratio, the same for every run.
 
+Reading a [results package](../results-package/README.md), `paper` takes the package's reference and all of its runs.
+
+### `editpace pack --out DIR`
+
+Writes a [results package](../results-package/README.md): the per-image results of chosen runs without the images, to rebuild tables on a CPU.
+
+| Option | Meaning |
+|---|---|
+| `--table FILE` | every run the table file names, its reference included (repeatable) |
+| `--run RUN_ID` | one more run (repeatable) |
+| `--split S`, `--model M` | every passed run of the split (and model) |
+| `--runs-root PATH` | where to find the runs; repeatable, a run is taken from the first folder that has it |
+
 ## Data and judges
 
 ### `editpace import-set --name N`

@@ -100,7 +100,7 @@ editpace export                                              # runs.csv, samples
 |---|---|
 | `list`, `show`, `diff`, `compose`, `matrix`, `check` | [look at methods and configs](docs/commands/README.md#look-at-methods-and-configs) (CPU) |
 | `run`, `evaluate`, `all` | [run and score](docs/commands/README.md#run-and-score) (GPU) |
-| `report`, `export`, `paper` | [results](docs/commands/README.md#results) |
+| `report`, `export`, `paper`, `pack` | [results](docs/commands/README.md#results); a [results package](docs/results-package/README.md) rebuilds the paper's tables on a CPU |
 | `import-set`, `sets`, `evaluators`, `judge` | [data and judges](docs/commands/README.md#data-and-judges) |
 
 ## Supported models and methods

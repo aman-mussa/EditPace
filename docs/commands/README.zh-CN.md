@@ -188,6 +188,19 @@ editpace all --method teacache,stack_omni --split screen   # 44 张的筛选集
 
 加速比用参照运行自己的中位时间去除。如果一张表是用一个固定时间去除的，它和这里的结果只差一个常数比例，所有运行都一样。
 
+读[结果数据包](../results-package/README.zh-CN.md)时，`paper` 自动用包里的参照和包里全部运行。
+
+### `editpace pack --out DIR`
+
+写一个[结果数据包](../results-package/README.zh-CN.md)：选定运行的逐张图结果，不含图片，用来在 CPU 上重建表格。
+
+| 参数 | 含义 |
+|---|---|
+| `--table FILE` | 表格文件里提到的每个运行，包括它的参照（可以写多次） |
+| `--run RUN_ID` | 再加一个运行（可以写多次） |
+| `--split S`、`--model M` | 这个划分（和模型）里所有通过的运行 |
+| `--runs-root PATH` | 到哪里找运行；可以写多次，同一个运行从第一个有它的文件夹里取 |
+
 ## 数据和评委
 
 ### `editpace import-set --name N`
