@@ -24,7 +24,7 @@
 
 ## 动态
 
-- **2026-12** — 全部代码已经迁入：五个模型的全部方法和配置、运行、评分、导入自己的照片、评委卡和结果表。SpecEdit 和 SpotEdit 的插件随后迁入。
+- **2026-12** — 全部代码已经迁入：五个模型的全部方法和配置、SpecEdit 和 SpotEdit 的插件、运行、评分、导入自己的照片、评委卡和结果表。
 
 ## 概述
 
@@ -72,6 +72,7 @@ EditPace 通过同一个接口，在开源图像编辑模型上运行免训练�
 git clone https://github.com/aman-mussa/EditPace && cd EditPace
 pip install -e .                # 命令本身，只需 CPU
 pip install -e ".[runtime]"     # 在 imgedit 环境里
+pip install --no-deps -e plugins/spotedit-omni -e plugins/specedit-omni   # 可选：SpotEdit 和 SpecEdit
 pip install -e ".[qwen21]"      # 在 qwen21 环境里
 pip install -e ".[metrics]"     # 在 metrics 环境里
 pip install -e ".[judges]"      # 在 judge 环境里

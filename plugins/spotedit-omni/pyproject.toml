@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spotedit-omni"
+version = "0.1.0"
+description = "Experimental request-local SpotEdit for native vLLM-Omni Qwen Image Edit"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.5"]
+
+[project.entry-points."vllm_omni.general_plugins"]
+spotedit_omni = "spotedit_omni.integrations.vllm_omni.plugin:register"
+
+[tool.setuptools.packages.find]
+where = ["src"]
