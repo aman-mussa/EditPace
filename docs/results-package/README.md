@@ -52,3 +52,7 @@ editpace pack --out PACKAGE --runs-root RUNS [--runs-root MORE_RUNS] --table TAB
   - **Speedups:** each table differs by one constant ratio. The paper's Qwen tables divide by a fixed D0 time of 80.23 s, while `paper` divides by the D0 run's own median.
   - **24 values** in two same-speed comparisons: the paper computed them from per-image differences rounded to four decimals.
 - **Download:** not published yet.
+
+## Sample-level tables
+
+The paper's intervals resample photos. [sample-level/](sample-level/README.md) holds the same results with intervals that resample samples, as three CSV files.

@@ -52,3 +52,7 @@ editpace pack --out PACKAGE --runs-root RUNS [--runs-root MORE_RUNS] --table TAB
   - **加速比：** 每张表都只差一个固定比例。论文的千问表格除以固定的 D0 时间 80.23 s，而 `paper` 除以 D0 运行自己的中位时间。
   - **24 个数值：** 在两个同速度比较里，论文是用保留四位小数的逐张差值算的。
 - **下载：** 还没有发布。
+
+## 按样本计算的表格
+
+论文的区间按照片重抽样。[sample-level/](sample-level/README.zh-CN.md) 里是同样的结果，但区间按样本重抽样，一共三个 CSV 文件。
