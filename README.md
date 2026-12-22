@@ -54,15 +54,15 @@ Three figures from the paper in preparation, made with EditPace on four models. 
 
 <p align="center"><img src="site/figs/same_speed_four_models.png" width="100%" alt="Four forest plots, one per model: each method's paired difference in overall judge score against step reduction at the same speed, with 90 percent intervals."></p>
 
-**Fig. 2.** Each method against its control, [step reduction at the same speed](docs/step-reduction/README.md#the-same-speed-comparison), on four models: the paired difference in overall judge score (ΔO) with 90 % photo-level intervals. Filled: all 220 confirmation images; open: the 132 held-out images (main models only). In parentheses: the method's speedup and the step count of its control. A method is better than step reduction at its speed when its interval lies right of zero.
+**Fig. 2.** Each method against its control, [step reduction at the same speed](docs/step-reduction/README.md#the-same-speed-comparison), on four models: the paired difference in overall judge score (ΔO) with 90 % photo-level intervals. Bars: all 220 confirmation images, with a tick at the mean; lines with an open circle: the 132 held-out images (main models only). The columns after each name give the method's speedup and the step count of its control. A method is better than step reduction at its speed when its interval lies right of zero (▲) and worse when it lies left of zero (▼); an arrow marks a mean outside the plotted range.
 
-<p align="center"><img src="site/figs/psnr_frontier.png" width="100%" alt="Four scatter plots, one per model: speedup against PSNR to the original output, with the step-reduction curve in grey."></p>
+<p align="center"><img src="site/figs/psnr_frontier.png" width="100%" alt="Four scatter plots, one per model: speedup against PSNR to the original output, with step reduction as a dark line."></p>
 
-**Fig. 3.** Speedup and PSNR to the original model's output on the 220 confirmation images, one panel per model. The grey curve is step reduction: a method above it stays closer to the original output than step reduction at the same speed. The marker gives the [verdict](docs/scoring/README.md#the-verdict) on the judge score.
+**Fig. 3.** Speedup and PSNR to the original model's output on the 220 confirmation images, one panel per model. The dark line is step reduction: a method above it stays closer to the original output than step reduction at the same speed. ReAL, CacheScope and guidance truncation are in color, all other configurations in grey; arrows at the right edge mark distilled models beyond the plotted range. The marker gives the [verdict](docs/scoring/README.md#the-verdict) on the judge score.
 
 <p align="center"><img src="site/figs/stack_ladder.png" width="100%" alt="Stacked configurations on Qwen-Image-Edit-2511, fastest first: what each takes from the four categories, its speedup, and intervals of three quality differences for two seeds."></p>
 
-**Fig. 4.** [Stacking the four categories](docs/methods/README.md#stacking-categories) on Qwen-Image-Edit-2511 (220 confirmation images, vLLM-Omni with compilation and INT8; speedups on the first and the second seed). Left: what each configuration takes from each category. Right: ΔO, ΔPQ (perceptual quality) and the preference against the original, with 90 % intervals per seed. The highlighted stack S5 passes the per-seed rule at 9.63× / 9.71×.
+**Fig. 4.** [Stacking the four categories](docs/methods/README.md#stacking-categories) on Qwen-Image-Edit-2511 (220 confirmation images, vLLM-Omni with compilation and INT8; speedups on the first and the second seed). Left: what each configuration takes from each category. Right: ΔO, ΔPQ (perceptual quality) and the preference against the original, with 90 % intervals per seed; an open mark breaks the per-seed rule, and † marks a configuration run on the first seed only. The highlighted stack S5 passes the per-seed rule at 9.63× / 9.71×.
 
 ## Install
 
