@@ -79,7 +79,7 @@ footer{max-width:860px;margin:0 auto;padding:18px max(4vw,16px) 40px;border-top:
     <a class="badge" href="https://github.com/aman-mussa/EditPace"><span>code</span><span>GitHub</span></a>
     <span class="badge"><span>python</span><span>3.12</span></span>
     <span class="badge"><span>status</span><span>preview</span></span>
-    <span class="badge"><span>paper</span><span>on publication</span></span>
+    <a class="badge" href="https://arxiv.org/abs/2612.39266"><span>paper</span><span>arXiv:2612.39266</span></a>
     <a class="badge" href="zh/index.html"><span>语言</span><span>中文</span></a>
   </div>
 </header>
@@ -114,7 +114,7 @@ footer{max-width:860px;margin:0 auto;padding:18px max(4vw,16px) 40px;border-top:
 </figure>
 
 <h2 id="results"><span class="n">III.</span>Results from the paper</h2>
-<p>Three figures from the paper in preparation, made with EditPace on four models. They read as Fig.&nbsp;1 explains.</p>
+<p>Three figures from the <a href="https://arxiv.org/abs/2612.39266">paper</a>, made with EditPace on four models. They read as Fig.&nbsp;1 explains.</p>
 <figure class="res">
   <a href="figs/same_speed_four_models.png"><img src="figs/same_speed_four_models.png" alt="Four forest plots, one per model, of each method's paired difference in overall judge score against step reduction at the same speed, with 90 percent intervals." loading="lazy"></a>
   <figcaption><b>Fig. 2.</b> Each method against its control, <a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/step-reduction/README.md#the-same-speed-comparison">step reduction at the same speed</a>, on four models: the paired difference in overall judge score (ΔO) with 90&nbsp;% photo-level intervals. Bars: all 220 confirmation images, with a tick at the mean; lines with an open circle: the 132 held-out images (main models only). The columns after each name give the method's speedup and the step count of its control. A method is better than step reduction at its speed when its interval lies right of zero (▲) and worse when it lies left of zero (▼); an arrow marks a mean outside the plotted range.</figcaption>
@@ -217,7 +217,16 @@ editpace all \
 </div>
 
 <h2 id="cite"><span class="n">IX.</span>Citation</h2>
-<p>The paper and its BibTeX entry are added here on publication.</p>
+<p>If you use EditPace, please cite the <a href="https://arxiv.org/abs/2612.39266">paper</a>:</p>
+<div class="code"><pre><code>@misc{mussa2026rethinkinginferenceaccelerationinstructionbased,
+      title={Rethinking Inference Acceleration for Instruction-Based Image Editing: Disentangling Quality, Fidelity, and Computational Cost},
+      author={Aman Mussa and Yuan Gao and Jiawen Wu and Pengfei Zhang and Bo Xin and Madina Mansurova and Yanwei Fu},
+      year={2026},
+      eprint={2612.39266},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.39266},
+}</code></pre><button class="copy" type="button">Copy</button></div>
 </main>
 <footer><span>EditPace · preview, December 2026</span><a href="#top">Back to top</a></footer>
 

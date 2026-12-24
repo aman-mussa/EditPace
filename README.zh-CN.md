@@ -5,7 +5,7 @@
 <p align="center">
   <img alt="python: 3.12" src="https://img.shields.io/badge/python-3.12-1f1f1e">
   <img alt="status: preview" src="https://img.shields.io/badge/status-preview-eb6834">
-  <img alt="paper: on publication" src="https://img.shields.io/badge/paper-on%20publication-6b6a64">
+  <a href="https://arxiv.org/abs/2612.39266"><img alt="paper: arXiv 2612.39266" src="https://img.shields.io/badge/paper-arXiv%3A2612.39266-6b6a64"></a>
 </p>
 
 <p align="center"><a href="README.md">English</a> · <b>中文</b></p>
@@ -50,7 +50,7 @@ EditPace 通过同一个接口，在开源图像编辑模型上运行免训练�
 
 ## 论文中的结果
 
-下面三张图取自正在撰写的论文，都是用 EditPace 在四个模型上得到的，读法见图 1。
+下面三张图取自[论文](https://arxiv.org/abs/2612.39266)，都是用 EditPace 在四个模型上得到的，读法见图 1。
 
 <p align="center"><img src="site/figs/same_speed_four_models.png" width="100%" alt="四个模型各一张区间图：每个方法和同样速度下的减步数相比，总评分配对差及其 90% 区间。"></p>
 
@@ -185,4 +185,16 @@ editpace all --method teacache --split mypics
 
 ## 引用
 
-论文和它的 BibTeX 条目会在发表后补到这里。
+如果你使用了 EditPace，请引用我们的[论文](https://arxiv.org/abs/2612.39266)：
+
+```bibtex
+@misc{mussa2026rethinkinginferenceaccelerationinstructionbased,
+      title={Rethinking Inference Acceleration for Instruction-Based Image Editing: Disentangling Quality, Fidelity, and Computational Cost},
+      author={Aman Mussa and Yuan Gao and Jiawen Wu and Pengfei Zhang and Bo Xin and Madina Mansurova and Yanwei Fu},
+      year={2026},
+      eprint={2612.39266},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.39266},
+}
+```
