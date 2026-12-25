@@ -5,7 +5,7 @@
 <p align="center">
   <img alt="python: 3.12" src="https://img.shields.io/badge/python-3.12-1f1f1e">
   <img alt="status: preview" src="https://img.shields.io/badge/status-preview-eb6834">
-  <img alt="paper: on publication" src="https://img.shields.io/badge/paper-on%20publication-6b6a64">
+  <a href="https://arxiv.org/abs/2612.39266"><img alt="paper: arXiv 2612.39266" src="https://img.shields.io/badge/paper-arXiv%3A2612.39266-6b6a64"></a>
 </p>
 
 <p align="center"><b>English</b> · <a href="README.zh-CN.md">中文</a></p>
@@ -50,7 +50,7 @@ They sit on a shared **execution and precision** base: compilation, INT8/FP8, th
 
 ## Results from the paper
 
-Three figures from the paper in preparation, made with EditPace on four models. They read as Fig. 1 explains.
+Three figures from the [paper](https://arxiv.org/abs/2612.39266), made with EditPace on four models. They read as Fig. 1 explains.
 
 <p align="center"><img src="site/figs/same_speed_four_models.png" width="100%" alt="Four forest plots, one per model: each method's paired difference in overall judge score against step reduction at the same speed, with 90 percent intervals."></p>
 
@@ -185,4 +185,16 @@ Each topic has its own folder under [`docs/`](docs/README.md), in English and Ch
 
 ## Citation
 
-The paper and its BibTeX entry are added here on publication.
+If you use EditPace, please cite the [paper](https://arxiv.org/abs/2612.39266):
+
+```bibtex
+@misc{mussa2026rethinkinginferenceaccelerationinstructionbased,
+      title={Rethinking Inference Acceleration for Instruction-Based Image Editing: Disentangling Quality, Fidelity, and Computational Cost},
+      author={Aman Mussa and Yuan Gao and Jiawen Wu and Pengfei Zhang and Bo Xin and Madina Mansurova and Yanwei Fu},
+      year={2026},
+      eprint={2612.39266},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.39266},
+}
+```

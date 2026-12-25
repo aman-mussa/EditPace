@@ -79,7 +79,7 @@ footer{max-width:860px;margin:0 auto;padding:18px max(4vw,16px) 40px;border-top:
     <a class="badge" href="https://github.com/aman-mussa/EditPace"><span>代码</span><span>GitHub</span></a>
     <span class="badge"><span>python</span><span>3.12</span></span>
     <span class="badge"><span>状态</span><span>预览</span></span>
-    <span class="badge"><span>论文</span><span>发表后补上</span></span>
+    <a class="badge" href="https://arxiv.org/abs/2612.39266"><span>论文</span><span>arXiv:2612.39266</span></a>
     <a class="badge" href="../index.html"><span>language</span><span>English</span></a>
   </div>
 </header>
@@ -114,7 +114,7 @@ footer{max-width:860px;margin:0 auto;padding:18px max(4vw,16px) 40px;border-top:
 </figure>
 
 <h2 id="results"><span class="n">三、</span>论文中的结果</h2>
-<p>下面三张图取自正在撰写的论文，都是用 EditPace 在四个模型上得到的，读法见图 1。</p>
+<p>下面三张图取自<a href="https://arxiv.org/abs/2612.39266">论文</a>，都是用 EditPace 在四个模型上得到的，读法见图 1。</p>
 <figure class="res">
   <a href="../figs/same_speed_four_models.png"><img src="../figs/same_speed_four_models.png" alt="四个模型各一张区间图：每个方法和同样速度下的减步数相比，总评分配对差及其 90% 区间。" loading="lazy"></a>
   <figcaption><b>图 2.</b> 四个模型上，每个方法和它的对照（<a class="k" href="https://github.com/aman-mussa/EditPace/blob/main/docs/step-reduction/README.zh-CN.md#同速度比较">同样速度下的减步数</a>）相比：评委总分的配对差（ΔO）及按照片的 90&nbsp;% 区间。色条：全部 220 张确认集图片，竖线是均值；带空心圆的细线：132 张留出图片（仅两个主模型）。名称后面两列是方法的加速倍数和它的对照所用的步数。区间整体在 0 右边（▲），说明这个方法在它的速度下比减步数好；整体在 0 左边（▼），说明比减步数差。箭头表示均值超出了画图范围。</figcaption>
@@ -217,7 +217,16 @@ editpace all \
 </div>
 
 <h2 id="cite"><span class="n">九、</span>引用</h2>
-<p>论文和它的 BibTeX 条目会在发表后补到这里。</p>
+<p>如果你使用了 EditPace，请引用我们的<a href="https://arxiv.org/abs/2612.39266">论文</a>：</p>
+<div class="code"><pre><code>@misc{mussa2026rethinkinginferenceaccelerationinstructionbased,
+      title={Rethinking Inference Acceleration for Instruction-Based Image Editing: Disentangling Quality, Fidelity, and Computational Cost},
+      author={Aman Mussa and Yuan Gao and Jiawen Wu and Pengfei Zhang and Bo Xin and Madina Mansurova and Yanwei Fu},
+      year={2026},
+      eprint={2612.39266},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.39266},
+}</code></pre><button class="copy" type="button">复制</button></div>
 </main>
 <footer><span>EditPace · 预览版，2026 年 12 月</span><a href="#top">回到顶部</a></footer>
 
