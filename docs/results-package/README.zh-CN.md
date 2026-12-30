@@ -46,12 +46,26 @@ editpace pack --out PACKAGE --runs-root RUNS [--runs-root MORE_RUNS] --table TAB
 
 ## 论文的数据包
 
+### v1：两个主要模型
+
 - **内容：** 307 个运行，就是论文表格文件里提到的那些，共 33,044 张图的结果。来自 screen、确认集和两次换种子重复。
 - **大小：** 373 MB，压缩后 57 MB。
 - **检查：** 只用数据包重建的表格，和论文文件相比，所有质量数值、区间和结论都相同。有两类数字不同：
   - **加速比：** 每张表都只差一个固定比例。论文的千问表格除以固定的 D0 时间 80.23 s，而 `paper` 除以 D0 运行自己的中位时间。
   - **24 个数值：** 在两个同速度比较里，论文是用保留四位小数的逐张差值算的。
-- **下载：** 还没有发布。
+- **下载：** [results-v1](https://github.com/aman-mussa/EditPace/releases/tag/results-v1)。
+
+### v2：叠加研究和两个较新的模型
+
+- **内容：** 272 个运行，共 30,800 张图的结果：Qwen-Image-Edit-2511 的叠加研究 139 个，Qwen-Image-2.1 81 个，FLUX.3 52 个。叠加研究包括完整方案和它的对照，也就是同样速度下减到 6 步。另有四个重复运行，在 `repeats/` 里。
+- **大小：** 259 MB，压缩后 41 MB。
+- **检查：** 只用数据包重建的表格，和论文文件相比，所有质量数值、区间、结论和警告都相同，加速比也相同。
+- **下载：** [results-v2](https://github.com/aman-mussa/EditPace/releases/tag/results-v2)。数据包里的 `README.md` 写明了完整方案和对照各是哪个运行。
+
+```bash
+editpace paper --split confirm --plain steps_omni_stack --runs-root editpace-results-v2/runs \
+  --compare editpace-results-v2/tables/stack_confirm_tables.json
+```
 
 ## 按样本计算的表格
 

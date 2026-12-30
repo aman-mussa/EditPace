@@ -44,14 +44,28 @@ editpace pack --out PACKAGE --runs-root RUNS [--runs-root MORE_RUNS] --table TAB
 
 `pack` refuses a folder that is not empty, a run it cannot find, and a run that did not pass. It finishes only when no file names the home folder or the user.
 
-## The paper's package
+## The paper's packages
+
+### v1: the two main models
 
 - **Contents:** 307 runs, the ones the paper's table files name, with results for 33,044 images. They come from the screen and confirmation splits and the two seed repeats.
 - **Size:** 373 MB, or 57 MB compressed.
 - **Check:** tables rebuilt from the package alone match the paper's files in every quality value, interval and verdict. Two kinds of number differ:
   - **Speedups:** each table differs by one constant ratio. The paper's Qwen tables divide by a fixed D0 time of 80.23 s, while `paper` divides by the D0 run's own median.
   - **24 values** in two same-speed comparisons: the paper computed them from per-image differences rounded to four decimals.
-- **Download:** not published yet.
+- **Download:** [results-v1](https://github.com/aman-mussa/EditPace/releases/tag/results-v1).
+
+### v2: the stacking study and the two newer models
+
+- **Contents:** 272 runs with results for 30,800 images: 139 of the stacking study on Qwen-Image-Edit-2511, 81 of Qwen-Image-2.1 and 52 of FLUX.3. The stacking study includes the full stack and its control, step reduction to 6 steps at the same speed. Four repeated runs are in `repeats/`.
+- **Size:** 259 MB, or 41 MB compressed.
+- **Check:** tables rebuilt from the package alone match the paper's files in every quality value, interval, verdict and warning. The speedups match too.
+- **Download:** [results-v2](https://github.com/aman-mussa/EditPace/releases/tag/results-v2). The `README.md` in the package names the runs of the full stack and its control.
+
+```bash
+editpace paper --split confirm --plain steps_omni_stack --runs-root editpace-results-v2/runs \
+  --compare editpace-results-v2/tables/stack_confirm_tables.json
+```
 
 ## Sample-level tables
 

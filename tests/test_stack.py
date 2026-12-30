@@ -39,7 +39,7 @@ class RebuildTest(unittest.TestCase):
         self.assertEqual(config["guidance_schedule"], {"guided_ranges": [[0, 10]]})
 
     def test_the_default_line_is_the_compiled_int8_one(self) -> None:
-        self.assertEqual(curve_points("qwen", "vllm_omni"), (8, 10, 12, 14, 16, 20, 40))
+        self.assertEqual(curve_points("qwen", "vllm_omni"), (6, 8, 10, 12, 14, 16, 20, 40))
         self.assertEqual(curve_points("qwen", "diffusers"), (*range(6, 31), 33))
         self.assertEqual(stack("x", steps=16, cache="teacache:t010").base, "steps_omni_stack:s16_c1_int8")
 

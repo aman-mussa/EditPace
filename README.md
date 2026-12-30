@@ -180,7 +180,7 @@ Each topic has its own folder under [`docs/`](docs/README.md), in English and Ch
 
 ## Reproduce the paper
 
-- **Without a GPU:** the per-image results behind the paper will be published as a dataset (link added on publication). `editpace paper --split screen --compare tables/screen_tables.json` rebuilds a table from the raw outputs and compares every value.
+- **Without a GPU:** the per-image results are in two [results packages](docs/results-package/README.md#the-papers-packages): [v1](https://github.com/aman-mussa/EditPace/releases/tag/results-v1) for the two main models and [v2](https://github.com/aman-mussa/EditPace/releases/tag/results-v2) for the stacking study, Qwen-Image-2.1 and FLUX.3. `editpace paper` rebuilds a table from a package and compares every value.
 - **With a GPU:** the configurations of every result are in the registry under their names, and their config hashes identify the runs.
 
 ## Citation
