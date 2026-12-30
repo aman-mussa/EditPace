@@ -1,7 +1,7 @@
 """Stacks on vLLM-Omni (Qwen-Image-Edit-2511), each a patch on a registered variant (``Variant.base``):
 
 - ``combo_compile_steps``, ``combo_c3``, ``combo_stack``: fewer steps with compilation, FP8 or CFG parallel;
-- ``steps_omni_stack``: the step-reduction line with compilation and INT8 on one GPU (s8 to s40), and 12 steps on 1, 2
+- ``steps_omni_stack``: the step-reduction line with compilation and INT8 on one GPU (s6 to s40), and 12 steps on 1, 2
   and 4 GPUs. ``stack(steps=N)`` starts here;
 - ``cache_omni_stack``: the two-GPU stack with TeaCache. There is no cache-dit variant: under CFG parallel it would
   split each rank's one branch into two states, and the backend refuses it;
@@ -70,7 +70,7 @@ class ComboStack(ConfigMethod):
 class StepsOmniStack(ConfigMethod):
     name = "steps_omni_stack"
     title = "The step-reduction line with compilation and INT8 (vLLM-Omni)"
-    paper = "8 to 40 uniform steps, regional compilation and INT8 on one GPU; 12 steps also on 2 and 4 GPUs"
+    paper = "6 to 40 uniform steps, regional compilation and INT8 on one GPU; 12 steps also on 2 and 4 GPUs"
     axis = "runtime"
     factors = ("G", "N", "B", "P")
     backend = "vllm_omni"
@@ -82,7 +82,7 @@ class StepsOmniStack(ConfigMethod):
                 Variant("s12_c2_int8", patch(INT8), base=STACK.format(steps=12)),
                 Variant("s12_c2u2", patch(C2U2), base=STACK.format(steps=12)),
                 Variant("s12_c2u2_int8", patch(C2U2, INT8), base=STACK.format(steps=12)),
-                *(Variant(f"s{n}_c1_int8", patch(steps(n), INT8), base=COMPILED_20) for n in (8, 10, 14, 16, 20, 40)))
+                *(Variant(f"s{n}_c1_int8", patch(steps(n), INT8), base=COMPILED_20) for n in (6, 8, 10, 14, 16, 20, 40)))
 
 
 @register

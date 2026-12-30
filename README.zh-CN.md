@@ -180,7 +180,7 @@ editpace all --method teacache --split mypics
 
 ## 复现论文
 
-- **不用 GPU**：论文背后的逐图结果会作为一个数据集发布（发表后补链接）。`editpace paper --split screen --compare tables/screen_tables.json` 会从原始输出重建一张表，并逐个数值比对。
+- **不用 GPU**：逐图结果在两个[结果数据包](docs/results-package/README.zh-CN.md#论文的数据包)里：[v1](https://github.com/aman-mussa/EditPace/releases/tag/results-v1) 是两个主要模型，[v2](https://github.com/aman-mussa/EditPace/releases/tag/results-v2) 是叠加研究、Qwen-Image-2.1 和 FLUX.3。`editpace paper` 会从数据包重建一张表，并逐个数值比对。
 - **用 GPU**：每个结果的配置都以它的名字登记在注册表里，配置哈希能唯一确定对应的运行。
 
 ## 引用
